@@ -16,6 +16,7 @@ import AgendamentosPage from '@/pages/admin/AgendamentosPage'
 import FinanceiroPage from '@/pages/admin/FinanceiroPage'
 import EstoquePage from '@/pages/admin/EstoquePage'
 import UsuariosPage from '@/pages/admin/UsuariosPage'
+import ConfiguracoesPage from '@/pages/admin/ConfiguracoesPage'
 
 function ProtectedRoute({ children, session }: { children: React.ReactNode; session: Session | null }) {
   if (!session) return <Navigate to="/login" replace />
@@ -75,6 +76,7 @@ export default function App() {
         <Route path="financeiro" element={<FinanceiroPage />} />
         <Route path="estoque" element={<EstoquePage />} />
         <Route path="usuarios" element={<UsuariosPage />} />
+        <Route path="configuracoes" element={<ConfiguracoesPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

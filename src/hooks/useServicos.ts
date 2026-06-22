@@ -2,14 +2,25 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import type { Servico } from '@/types'
 
-const FIELDS = 'id, nome, descricao, valor, duracao_minutos, status, image_url, created_at'
+const FIELDS_BASE = 'id, nome, descricao, valor, duracao_minutos, status, created_at'
 
 export function useServicos() {
   return useQuery<Servico[]>({
     queryKey: ['servicos'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('servicos').select(FIELDS).order('nome')
-      if (error) throw error
+      // Tenta com image_url; se falhar (coluna não existe), repete sem
+      const { data, error } = await supabase
+        .from('servicos')
+        .select(`${FIELDS_BASE}, image_url`)
+        .order('nome')
+      if (error) {
+        const { data: fallback, error: err2 } = await supabase
+          .from('servicos')
+          .select(FIELDS_BASE)
+          .order('nome')
+        if (err2) throw err2
+        return (fallback ?? []).map((s) => ({ ...s, image_url: null }))
+      }
       return data ?? []
     },
   })

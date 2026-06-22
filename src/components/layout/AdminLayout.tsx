@@ -2,7 +2,7 @@ import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { useState, useCallback } from 'react'
 import {
   LayoutDashboard, Users, Scissors, Calendar, DollarSign,
-  Package, UserCog, Sparkles, Menu, LogOut, ChevronRight
+  Package, UserCog, Sparkles, Menu, LogOut, ChevronRight, Settings
 } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { cn } from '@/lib/utils'
@@ -17,6 +17,7 @@ const navItems = [
   { to: '/admin/financeiro', icon: DollarSign, label: 'Financeiro' },
   { to: '/admin/estoque', icon: Package, label: 'Estoque' },
   { to: '/admin/usuarios', icon: Users, label: 'Usuários' },
+  { to: '/admin/configuracoes', icon: Settings, label: 'Configurações' },
 ]
 
 export default function AdminLayout() {
