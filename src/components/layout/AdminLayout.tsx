@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { cn } from '@/lib/utils'
+import NotificacaoBell from '@/components/shared/NotificacaoBell'
 
 const navItems = [
   { to: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -35,7 +36,7 @@ export default function AdminLayout() {
           <Sparkles className="w-4 h-4 text-white" />
         </div>
         <div>
-          <p className="font-serif text-white text-sm font-semibold leading-tight">Fabiana Glow</p>
+          <p className="font-serif text-white text-sm font-semibold leading-tight">Glow Beauty</p>
           <p className="text-white/50 text-xs">Admin</p>
         </div>
       </div>
@@ -106,6 +107,7 @@ export default function AdminLayout() {
             <ChevronRight className="w-3 h-3" />
           </div>
           <div className="flex items-center gap-2">
+            <NotificacaoBell />
             <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
               <Sparkles className="w-4 h-4 text-primary" />
             </div>

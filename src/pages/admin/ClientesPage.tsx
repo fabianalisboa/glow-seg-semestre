@@ -1,9 +1,9 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { useClientes, useUpsertCliente, useDeleteCliente } from '@/hooks/useClientes'
 import { formatDate, formatPhone } from '@/lib/utils'
 import Modal from '@/components/shared/Modal'
 import StatusBadge from '@/components/shared/StatusBadge'
-import { Plus, Search, Edit, Trash2, UserRound } from 'lucide-react'
+import { Plus, Search, Edit, Trash2, UserRound, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
 import type { Cliente } from '@/types'
 
 type FormData = Pick<Cliente, 'nome' | 'telefone' | 'email' | 'status'>
@@ -16,16 +16,40 @@ export default function ClientesPage() {
   const del = useDeleteCliente()
 
   const [search, setSearch] = useState('')
+  const [filterStatus, setFilterStatus] = useState<'todos' | 'ativo' | 'inativo'>('todos')
+  const [sortBy, setSortBy] = useState<string>('nome')
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Cliente | null>(null)
   const [form, setForm] = useState<FormData>(EMPTY)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
 
-  const filtered = clientes.filter((c) =>
-    c.nome.toLowerCase().includes(search.toLowerCase()) ||
-    (c.email ?? '').toLowerCase().includes(search.toLowerCase()) ||
-    (c.telefone ?? '').includes(search)
-  )
+  const toggleSort = useCallback((col: string) => {
+    if (sortBy === col) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+    else { setSortBy(col); setSortDir('asc') }
+  }, [sortBy])
+
+  const filtered = useMemo(() => {
+    return clientes
+      .filter((c) =>
+        c.nome.toLowerCase().includes(search.toLowerCase()) ||
+        (c.email ?? '').toLowerCase().includes(search.toLowerCase()) ||
+        (c.telefone ?? '').includes(search)
+      )
+      .filter((c) => filterStatus === 'todos' || c.status === filterStatus)
+      .sort((a, b) => {
+        let valA: string
+        let valB: string
+        if (sortBy === 'created_at') {
+          valA = a.created_at ?? ''
+          valB = b.created_at ?? ''
+        } else {
+          valA = a.nome.toLowerCase()
+          valB = b.nome.toLowerCase()
+        }
+        return sortDir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA)
+      })
+  }, [clientes, search, filterStatus, sortBy, sortDir])
 
   const openCreate = useCallback(() => {
     setEditing(null)
@@ -64,11 +88,24 @@ export default function ClientesPage() {
         </button>
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <input type="search" placeholder="Buscar clientes..." value={search} onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 h-10 rounded-lg border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition" />
+      {/* Search + Filters */}
+      <div className="space-y-2">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input type="search" placeholder="Buscar clientes..." value={search} onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-10 pr-4 h-10 rounded-lg border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition" />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <div className="relative">
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value as typeof filterStatus)}
+              className="h-9 pl-3 pr-8 rounded-lg border border-input bg-background text-sm focus:outline-none appearance-none cursor-pointer">
+              <option value="todos">Todos status</option>
+              <option value="ativo">Ativo</option>
+              <option value="inativo">Inativo</option>
+            </select>
+            <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+          </div>
+        </div>
       </div>
 
       {/* Table */}
@@ -86,9 +123,26 @@ export default function ClientesPage() {
             <table className="w-full text-sm">
               <thead className="bg-muted/50 border-b border-border">
                 <tr>
-                  {['Nome', 'Telefone', 'Email', 'Status', 'Cadastro', ''].map((h) => (
-                    <th key={h} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">{h}</th>
-                  ))}
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+                    <button onClick={() => toggleSort('nome')} className="flex items-center gap-1 hover:text-foreground transition-colors group">
+                      Nome
+                      <span className="opacity-50 group-hover:opacity-100">
+                        {sortBy === 'nome' ? (sortDir === 'asc' ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />) : <ChevronsUpDown className="w-3 h-3" />}
+                      </span>
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Telefone</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Email</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Status</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+                    <button onClick={() => toggleSort('created_at')} className="flex items-center gap-1 hover:text-foreground transition-colors group">
+                      Cadastro
+                      <span className="opacity-50 group-hover:opacity-100">
+                        {sortBy === 'created_at' ? (sortDir === 'asc' ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />) : <ChevronsUpDown className="w-3 h-3" />}
+                      </span>
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">

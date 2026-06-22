@@ -1,10 +1,10 @@
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useMemo } from 'react'
 import { useServicos, useUpsertServico, useDeleteServico } from '@/hooks/useServicos'
 import { formatCurrency } from '@/lib/utils'
 import { supabase } from '@/integrations/supabase/client'
 import Modal from '@/components/shared/Modal'
 import StatusBadge from '@/components/shared/StatusBadge'
-import { Plus, Search, Edit, Trash2, Scissors, Clock, ImagePlus, X } from 'lucide-react'
+import { Plus, Search, Edit, Trash2, Scissors, Clock, ImagePlus, X, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
 import type { Servico } from '@/types'
 
 const FALLBACK_IMG = '/Logo Glow Beauty.png'
@@ -42,6 +42,9 @@ export default function ServicosPage() {
   const del = useDeleteServico()
 
   const [search, setSearch] = useState('')
+  const [filterStatus, setFilterStatus] = useState<'todos' | 'ativo' | 'inativo'>('todos')
+  const [sortBy, setSortBy] = useState<string>('nome')
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Servico | null>(null)
   const [form, setForm] = useState<FormData>(EMPTY)
@@ -50,7 +53,27 @@ export default function ServicosPage() {
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const filtered = servicos.filter((s) => s.nome.toLowerCase().includes(search.toLowerCase()))
+  const toggleSort = useCallback((col: string) => {
+    if (sortBy === col) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+    else { setSortBy(col); setSortDir('asc') }
+  }, [sortBy])
+
+  const filtered = useMemo(() => {
+    return servicos
+      .filter((s) => s.nome.toLowerCase().includes(search.toLowerCase()))
+      .filter((s) => filterStatus === 'todos' || s.status === filterStatus)
+      .sort((a, b) => {
+        if (sortBy === 'valor') {
+          return sortDir === 'asc' ? a.valor - b.valor : b.valor - a.valor
+        }
+        if (sortBy === 'duracao_minutos') {
+          return sortDir === 'asc' ? a.duracao_minutos - b.duracao_minutos : b.duracao_minutos - a.duracao_minutos
+        }
+        const valA = a.nome.toLowerCase()
+        const valB = b.nome.toLowerCase()
+        return sortDir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA)
+      })
+  }, [servicos, search, filterStatus, sortBy, sortDir])
 
   const openCreate = useCallback(() => {
     setEditing(null)
@@ -123,10 +146,23 @@ export default function ServicosPage() {
         </button>
       </div>
 
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <input type="search" placeholder="Buscar serviços..." value={search} onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 h-10 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring transition" />
+      <div className="space-y-2">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input type="search" placeholder="Buscar serviços..." value={search} onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-10 pr-4 h-10 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring transition" />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <div className="relative">
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value as typeof filterStatus)}
+              className="h-9 pl-3 pr-8 rounded-lg border border-input bg-background text-sm focus:outline-none appearance-none cursor-pointer">
+              <option value="todos">Todos status</option>
+              <option value="ativo">Ativo</option>
+              <option value="inativo">Inativo</option>
+            </select>
+            <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+          </div>
+        </div>
       </div>
 
       <div className="bg-white rounded-xl border border-border overflow-hidden">
@@ -142,9 +178,32 @@ export default function ServicosPage() {
             <table className="w-full text-sm">
               <thead className="bg-muted/50 border-b border-border">
                 <tr>
-                  {['Serviço', 'Duração', 'Valor', 'Status', ''].map((h) => (
-                    <th key={h} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">{h}</th>
-                  ))}
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+                    <button onClick={() => toggleSort('nome')} className="flex items-center gap-1 hover:text-foreground transition-colors group">
+                      Serviço
+                      <span className="opacity-50 group-hover:opacity-100">
+                        {sortBy === 'nome' ? (sortDir === 'asc' ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />) : <ChevronsUpDown className="w-3 h-3" />}
+                      </span>
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+                    <button onClick={() => toggleSort('duracao_minutos')} className="flex items-center gap-1 hover:text-foreground transition-colors group">
+                      Duração
+                      <span className="opacity-50 group-hover:opacity-100">
+                        {sortBy === 'duracao_minutos' ? (sortDir === 'asc' ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />) : <ChevronsUpDown className="w-3 h-3" />}
+                      </span>
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+                    <button onClick={() => toggleSort('valor')} className="flex items-center gap-1 hover:text-foreground transition-colors group">
+                      Valor
+                      <span className="opacity-50 group-hover:opacity-100">
+                        {sortBy === 'valor' ? (sortDir === 'asc' ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />) : <ChevronsUpDown className="w-3 h-3" />}
+                      </span>
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Status</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">

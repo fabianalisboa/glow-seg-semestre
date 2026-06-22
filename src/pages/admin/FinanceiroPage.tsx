@@ -1,8 +1,9 @@
+import { useState, useCallback, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
-import { DollarSign, TrendingUp, CreditCard } from 'lucide-react'
+import { DollarSign, TrendingUp, CreditCard, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
 import { format, subMonths, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 
@@ -63,6 +64,41 @@ export default function FinanceiroPage() {
   const { data: pagamentos = [], isLoading } = useFinanceiro()
   const { data: chartData = [] } = useChartReceita()
 
+  const [filterStatusPag, setFilterStatusPag] = useState<'todos' | 'pago' | 'pendente'>('todos')
+  const [filterForma, setFilterForma] = useState<string>('')
+  const [filterMes, setFilterMes] = useState<string>('')
+  const [sortBy, setSortBy] = useState<'data' | 'valor'>('data')
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
+
+  const toggleSort = useCallback((col: 'data' | 'valor') => {
+    if (sortBy === col) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+    else { setSortBy(col); setSortDir('asc') }
+  }, [sortBy])
+
+  const formas = useMemo(
+    () => ([...new Set(pagamentos.map((p) => p.forma_pagamento).filter(Boolean))].sort() as string[]),
+    [pagamentos]
+  )
+
+  const meses = useMemo(
+    () => ([...new Set(pagamentos.map((p) => p.data_pagamento.slice(0, 7)))].sort().reverse()),
+    [pagamentos]
+  )
+
+  const pagamentosFiltrados = useMemo(() => {
+    return pagamentos
+      .filter((p) => filterStatusPag === 'todos' || p.status === filterStatusPag)
+      .filter((p) => !filterForma || p.forma_pagamento === filterForma)
+      .filter((p) => !filterMes || p.data_pagamento.startsWith(filterMes))
+      .sort((a, b) => {
+        if (sortBy === 'valor') return sortDir === 'asc' ? a.valor - b.valor : b.valor - a.valor
+        return sortDir === 'asc'
+          ? a.data_pagamento.localeCompare(b.data_pagamento)
+          : b.data_pagamento.localeCompare(a.data_pagamento)
+      })
+  }, [pagamentos, filterStatusPag, filterForma, filterMes, sortBy, sortDir])
+
+  // KPIs usam array completo
   const receitaTotal = pagamentos.filter((p) => p.status === 'pago').reduce((s, p) => s + Number(p.valor), 0)
   const pendente = pagamentos.filter((p) => p.status === 'pendente').reduce((s, p) => s + Number(p.valor), 0)
   const mesAtual = format(new Date(), 'yyyy-MM')
@@ -111,27 +147,75 @@ export default function FinanceiroPage() {
       {/* Tabela de pagamentos */}
       <div className="bg-white rounded-xl border border-border overflow-hidden">
         <div className="px-5 py-4 border-b border-border">
-          <h2 className="text-sm font-semibold text-foreground">Histórico de Pagamentos</h2>
+          <h2 className="text-sm font-semibold text-foreground mb-3">Histórico de Pagamentos</h2>
+          <div className="flex flex-wrap gap-2">
+            <div className="relative">
+              <select value={filterStatusPag} onChange={(e) => setFilterStatusPag(e.target.value as typeof filterStatusPag)}
+                className="h-9 pl-3 pr-8 rounded-lg border border-input bg-background text-sm focus:outline-none appearance-none cursor-pointer">
+                <option value="todos">Todos status</option>
+                <option value="pago">Pago</option>
+                <option value="pendente">Pendente</option>
+              </select>
+              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            </div>
+            <div className="relative">
+              <select value={filterForma} onChange={(e) => setFilterForma(e.target.value)}
+                className="h-9 pl-3 pr-8 rounded-lg border border-input bg-background text-sm focus:outline-none appearance-none cursor-pointer">
+                <option value="">Todas formas</option>
+                {formas.map((f) => (
+                  <option key={f} value={f}>{FORMA_LABELS[f] ?? f}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            </div>
+            <div className="relative">
+              <select value={filterMes} onChange={(e) => setFilterMes(e.target.value)}
+                className="h-9 pl-3 pr-8 rounded-lg border border-input bg-background text-sm focus:outline-none appearance-none cursor-pointer">
+                <option value="">Todos meses</option>
+                {meses.map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            </div>
+          </div>
         </div>
         {isLoading ? (
           <div className="p-8 text-center text-muted-foreground text-sm">Carregando...</div>
-        ) : pagamentos.length === 0 ? (
+        ) : pagamentosFiltrados.length === 0 ? (
           <div className="p-12 text-center">
             <DollarSign className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="text-muted-foreground text-sm">Nenhum pagamento registrado</p>
+            <p className="text-muted-foreground text-sm">Nenhum pagamento encontrado</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 border-b border-border">
                 <tr>
-                  {['Data', 'Cliente', 'Serviço', 'Forma', 'Valor', 'Status'].map((h) => (
-                    <th key={h} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">{h}</th>
-                  ))}
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+                    <button onClick={() => toggleSort('data')} className="flex items-center gap-1 hover:text-foreground transition-colors group">
+                      Data
+                      <span className="opacity-50 group-hover:opacity-100">
+                        {sortBy === 'data' ? (sortDir === 'asc' ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />) : <ChevronsUpDown className="w-3 h-3" />}
+                      </span>
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Cliente</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Serviço</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Forma</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+                    <button onClick={() => toggleSort('valor')} className="flex items-center gap-1 hover:text-foreground transition-colors group">
+                      Valor
+                      <span className="opacity-50 group-hover:opacity-100">
+                        {sortBy === 'valor' ? (sortDir === 'asc' ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />) : <ChevronsUpDown className="w-3 h-3" />}
+                      </span>
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
-                {pagamentos.map((p) => (
+                {pagamentosFiltrados.map((p) => (
                   <tr key={p.id} className="hover:bg-muted/20 transition-colors">
                     <td className="px-4 py-3 text-xs text-muted-foreground">{formatDate(p.data_pagamento)}</td>
                     <td className="px-4 py-3 text-foreground">{p.agendamentos?.clientes?.nome ?? '—'}</td>
