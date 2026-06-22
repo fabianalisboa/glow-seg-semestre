@@ -97,12 +97,15 @@ CREATE POLICY "auth_all_produtos"
   ON produtos FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- ── 11. POLICIES – configuracoes ─────────────────────────────
-DROP POLICY IF EXISTS "auth_select_configuracoes" ON configuracoes;
-DROP POLICY IF EXISTS "auth_update_configuracoes" ON configuracoes;
+DROP POLICY IF EXISTS "anon_select_configuracoes"  ON configuracoes;
+DROP POLICY IF EXISTS "auth_select_configuracoes"  ON configuracoes;
+DROP POLICY IF EXISTS "auth_update_configuracoes"  ON configuracoes;
 
-CREATE POLICY "auth_select_configuracoes"
-  ON configuracoes FOR SELECT TO authenticated USING (true);
+-- Leitura pública (footer, CTA da homepage)
+CREATE POLICY "anon_select_configuracoes"
+  ON configuracoes FOR SELECT USING (true);
 
+-- Escrita apenas autenticado
 CREATE POLICY "auth_update_configuracoes"
   ON configuracoes FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
 

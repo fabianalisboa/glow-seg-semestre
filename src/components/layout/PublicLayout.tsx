@@ -2,9 +2,11 @@ import { Outlet, Link } from 'react-router-dom'
 import { Phone, Instagram, MapPin, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
+import { useConfiguracoes } from '@/hooks/useConfiguracoes'
 
 export default function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { data: config } = useConfiguracoes()
 
   const navLinks = [
     { href: '/#servicos', label: 'Serviços' },
@@ -94,37 +96,46 @@ export default function PublicLayout() {
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <img src="/icons/favicon.ico" alt="Glow Beauty" className="w-5 h-5 object-contain" />
-                <span className="font-serif text-lg font-semibold">Glow Beauty</span>
+                <span className="font-serif text-lg font-semibold">{config?.nome_clinica ?? 'Glow Beauty'}</span>
               </div>
               <p className="text-white/60 text-sm leading-relaxed">
-                Sua clínica de estética premium em Pelotas. Cuidamos de você com carinho e profissionalismo.
+                {config?.sobre ?? 'Sua clínica de estética premium. Cuidamos de você com carinho e profissionalismo.'}
               </p>
             </div>
             <div>
               <p className="font-semibold mb-3 text-rose-200">Contato</p>
               <div className="flex flex-col gap-2 text-sm text-white/70">
-                <a href="tel:+5553999999999" className="flex items-center gap-2 hover:text-white transition-colors">
-                  <Phone className="w-4 h-4" /> (53) 99999-9999
-                </a>
-                <a href="https://instagram.com/fabianaglow" className="flex items-center gap-2 hover:text-white transition-colors">
-                  <Instagram className="w-4 h-4" /> @fabianaglow
-                </a>
-                <span className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 flex-shrink-0" /> Pelotas – RS
-                </span>
+                {(config?.telefone ?? config?.whatsapp) && (
+                  <a href={`tel:${(config?.telefone ?? config?.whatsapp ?? '').replace(/\D/g, '')}`} className="flex items-center gap-2 hover:text-white transition-colors">
+                    <Phone className="w-4 h-4" /> {config?.telefone ?? config?.whatsapp}
+                  </a>
+                )}
+                {config?.instagram && (
+                  <a href={`https://instagram.com/${config.instagram.replace('@', '')}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white transition-colors">
+                    <Instagram className="w-4 h-4" /> {config.instagram.startsWith('@') ? config.instagram : `@${config.instagram}`}
+                  </a>
+                )}
+                {config?.cidade && (
+                  <span className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 flex-shrink-0" /> {config.cidade}
+                  </span>
+                )}
               </div>
             </div>
             <div>
               <p className="font-semibold mb-3 text-rose-200">Horários</p>
               <div className="text-sm text-white/70 space-y-1">
-                <p>Segunda a Sexta: 9h – 19h</p>
-                <p>Sábado: 9h – 17h</p>
-                <p>Domingo: Fechado</p>
+                {config?.horario_funcionamento
+                  ? config.horario_funcionamento.split('\n').map((linha, i) => (
+                      <p key={i}>{linha}</p>
+                    ))
+                  : <p className="text-white/40">—</p>
+                }
               </div>
             </div>
           </div>
           <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-white/40">
-            <p>© 2026 Glow Beauty. Todos os direitos reservados.</p>
+            <p>© 2026 {config?.nome_clinica ?? 'Glow Beauty'}. Todos os direitos reservados.</p>
             <Link to="/login" className="hover:text-white/60 transition-colors">Área Administrativa</Link>
           </div>
         </div>

@@ -7,6 +7,7 @@ import {
   ArrowRight, Shield, Award, Heart
 } from 'lucide-react'
 import type { Servico } from '@/types'
+import { useConfiguracoes } from '@/hooks/useConfiguracoes'
 
 const FALLBACK_IMG = '/Logo Glow Beauty.png'
 
@@ -38,8 +39,15 @@ const DEPOIMENTOS = [
   { nome: 'Fernanda L.', texto: 'Fiz extensão de cílios e amei o resultado. Trabalho impecável, muito caprichado. Super recomendo!', nota: 5 },
 ]
 
+function waUrl(tel: string | null | undefined): string {
+  if (!tel) return '#'
+  const d = tel.replace(/\D/g, '')
+  return `https://wa.me/${d.startsWith('55') ? d : `55${d}`}`
+}
+
 export default function HomePage() {
   const { data: servicos = [], isLoading } = useServicosPublicos()
+  const { data: config } = useConfiguracoes()
 
   return (
     <div>
@@ -257,23 +265,38 @@ export default function HomePage() {
             >
               Agendar Online <ArrowRight className="w-4 h-4" />
             </Link>
-            <a
-              href="https://wa.me/5553999999999"
-              className="inline-flex items-center justify-center gap-2 bg-white/10 border border-white/30 text-white px-8 py-3.5 rounded-full text-sm font-semibold hover:bg-white/20 transition-all"
-            >
-              <Phone className="w-4 h-4" /> WhatsApp
-            </a>
+            {(config?.whatsapp ?? config?.telefone) && (
+              <a
+                href={waUrl(config?.whatsapp ?? config?.telefone)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 bg-white/10 border border-white/30 text-white px-8 py-3.5 rounded-full text-sm font-semibold hover:bg-white/20 transition-all"
+              >
+                <Phone className="w-4 h-4" /> WhatsApp
+              </a>
+            )}
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-6 text-white/60 text-sm">
-            <a href="https://instagram.com/fabianaglow" className="flex items-center gap-2 hover:text-white transition-colors">
-              <Instagram className="w-4 h-4" /> @fabianaglow
-            </a>
-            <span className="flex items-center gap-2">
-              <MapPin className="w-4 h-4" /> Pelotas – RS
-            </span>
-            <span className="flex items-center gap-2">
-              <Clock className="w-4 h-4" /> Seg–Sex: 9h–19h | Sáb: 9h–17h
-            </span>
+            {config?.instagram && (
+              <a
+                href={`https://instagram.com/${config.instagram.replace('@', '')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-white transition-colors"
+              >
+                <Instagram className="w-4 h-4" /> {config.instagram.startsWith('@') ? config.instagram : `@${config.instagram}`}
+              </a>
+            )}
+            {config?.cidade && (
+              <span className="flex items-center gap-2">
+                <MapPin className="w-4 h-4" /> {config.cidade}
+              </span>
+            )}
+            {config?.horario_funcionamento && (
+              <span className="flex items-center gap-2">
+                <Clock className="w-4 h-4" /> {config.horario_funcionamento.split('\n')[0]}
+              </span>
+            )}
           </div>
         </div>
       </section>
