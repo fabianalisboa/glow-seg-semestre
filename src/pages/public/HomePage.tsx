@@ -17,10 +17,21 @@ function useServicosPublicos() {
     queryFn: async (): Promise<Servico[]> => {
       const { data, error } = await supabase
         .from('servicos')
-        .select('id, nome, descricao, valor, duracao_minutos, status, created_at')
+        .select('id, nome, descricao, valor, duracao_minutos, status, image_url, created_at')
         .eq('status', 'ativo')
         .order('created_at', { ascending: true })
-      if (error) throw error
+      if (error) {
+        if (error.code === '42703') {
+          const { data: fb, error: err2 } = await supabase
+            .from('servicos')
+            .select('id, nome, descricao, valor, duracao_minutos, status, created_at')
+            .eq('status', 'ativo')
+            .order('created_at', { ascending: true })
+          if (err2) throw err2
+          return (fb ?? []).map((s) => ({ ...s, image_url: null }))
+        }
+        throw error
+      }
       return data ?? []
     },
   })
