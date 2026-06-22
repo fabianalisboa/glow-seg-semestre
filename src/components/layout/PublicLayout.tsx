@@ -22,7 +22,7 @@ export default function PublicLayout() {
               <Sparkles className="w-4 h-4 text-white" />
             </div>
             <span className="font-serif font-semibold text-lg text-foreground">
-              Fabiana Glow Beauty
+              Glow Beauty
             </span>
           </Link>
 
@@ -94,7 +94,7 @@ export default function PublicLayout() {
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <Sparkles className="w-5 h-5 text-rose-300" />
-                <span className="font-serif text-lg font-semibold">Fabiana Glow Beauty</span>
+                <span className="font-serif text-lg font-semibold">Glow Beauty</span>
               </div>
               <p className="text-white/60 text-sm leading-relaxed">
                 Sua clínica de estética premium em Pelotas. Cuidamos de você com carinho e profissionalismo.
@@ -124,7 +124,7 @@ export default function PublicLayout() {
             </div>
           </div>
           <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-white/40">
-            <p>© 2026 Fabiana Glow Beauty. Todos os direitos reservados.</p>
+            <p>© 2026 Glow Beauty. Todos os direitos reservados.</p>
             <Link to="/login" className="hover:text-white/60 transition-colors">Área Administrativa</Link>
           </div>
         </div>

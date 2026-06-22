@@ -8,26 +8,7 @@ import {
 } from 'lucide-react'
 import type { Servico } from '@/types'
 
-function getServiceImage(nome: string): string {
-  const n = nome.toLowerCase()
-  if (n.includes('cílio') || n.includes('cilio'))
-    return 'https://images.unsplash.com/photo-1583001931096-959e9a1a6223?w=400&h=220&fit=crop&q=80'
-  if (n.includes('sobrancelha'))
-    return 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=400&h=220&fit=crop&q=80'
-  if (n.includes('massagem') || n.includes('corporal'))
-    return 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=400&h=220&fit=crop&q=80'
-  if (n.includes('capilar') || n.includes('cabelo'))
-    return 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&h=220&fit=crop&q=80'
-  if (n.includes('peeling'))
-    return 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=400&h=220&fit=crop&q=80'
-  if (n.includes('limpeza') || n.includes('pele') || n.includes('facial'))
-    return 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=400&h=220&fit=crop&q=80'
-  if (n.includes('maquiagem') || n.includes('make'))
-    return 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=400&h=220&fit=crop&q=80'
-  if (n.includes('manicure') || n.includes('unha'))
-    return 'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=400&h=220&fit=crop&q=80'
-  return 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=400&h=220&fit=crop&q=80'
-}
+const FALLBACK_IMG = '/Logo Glow Beauty.png'
 
 function useServicosPublicos() {
   return useQuery({
@@ -116,15 +97,17 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Hero visual - Foto da Fabiana */}
+          {/* Hero visual - Logo */}
           <div className="hidden md:flex justify-center items-center">
             <div className="relative">
-              <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-rose-200 to-pink-300 opacity-40 blur-xl" />
-              <img
-                src="/fabiana.jpg"
-                alt="Fabiana Pinheiro Lisboa - Especialista em Estética"
-                className="relative w-72 h-[420px] object-cover object-top rounded-3xl shadow-2xl shadow-primary/20"
-              />
+              <div className="absolute -inset-8 rounded-full bg-gradient-to-br from-rose-200 to-pink-300 opacity-30 blur-3xl" />
+              <div className="relative w-80 h-80 rounded-full bg-gradient-to-br from-rose-100 to-pink-100 flex items-center justify-center shadow-xl shadow-primary/10 border border-rose-200/50">
+                <img
+                  src="/Logo Glow Beauty.png"
+                  alt="Glow Beauty"
+                  className="w-56 h-56 object-contain drop-shadow-md"
+                />
+              </div>
               <div className="absolute -bottom-4 -right-4 bg-white rounded-2xl shadow-lg px-4 py-3 border border-rose-100">
                 <div className="flex items-center gap-1">
                   <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
@@ -301,11 +284,12 @@ export default function HomePage() {
 function ServicoCard({ servico }: { servico: Servico }) {
   return (
     <div className="group bg-white border border-border rounded-2xl overflow-hidden hover:shadow-lg hover:border-primary/20 transition-all duration-200">
-      <div className="h-36 overflow-hidden">
+      <div className="h-36 overflow-hidden bg-rose-50">
         <img
-          src={getServiceImage(servico.nome)}
+          src={servico.image_url || FALLBACK_IMG}
           alt={servico.nome}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK_IMG }}
         />
       </div>
       <div className="p-5">

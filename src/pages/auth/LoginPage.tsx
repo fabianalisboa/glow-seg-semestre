@@ -24,7 +24,7 @@ export default function LoginPage() {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 mb-4">
             <Sparkles className="w-7 h-7 text-primary" />
           </div>
-          <h1 className="text-2xl font-serif font-semibold text-foreground">Fabiana Glow Beauty</h1>
+          <h1 className="text-2xl font-serif font-semibold text-foreground">Glow Beauty</h1>
           <p className="text-muted-foreground text-sm mt-1">Área administrativa</p>
         </div>
 

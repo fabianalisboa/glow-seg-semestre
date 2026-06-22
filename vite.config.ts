@@ -10,7 +10,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'icons/*.png'],
       manifest: {
-        name: 'Fabiana Glow Beauty',
+        name: 'Glow Beauty',
         short_name: 'Glow Beauty',
         description: 'Sistema de gestão para clínica de estética',
         theme_color: '#c9748a',
