@@ -51,6 +51,8 @@ export default function ServicosPage() {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [imagePreview, setImagePreview] = useState<string>('')
   const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState<string>('')
+  const [saveError, setSaveError] = useState<string>('')
   const fileRef = useRef<HTMLInputElement>(null)
 
   const toggleSort = useCallback((col: string) => {
@@ -79,6 +81,8 @@ export default function ServicosPage() {
     setEditing(null)
     setForm(EMPTY)
     setImagePreview('')
+    setSaveError('')
+    setUploadError('')
     setModalOpen(true)
   }, [])
 
@@ -93,20 +97,26 @@ export default function ServicosPage() {
       image_url: s.image_url ?? '',
     })
     setImagePreview(s.image_url ?? '')
+    setSaveError('')
+    setUploadError('')
     setModalOpen(true)
   }, [])
 
   const handleImageChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
+    setUploadError('')
     const preview = URL.createObjectURL(file)
     setImagePreview(preview)
     setUploading(true)
     try {
       const url = await uploadServiceImage(file)
       setForm((p) => ({ ...p, image_url: url }))
-    } catch {
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      setUploadError(`Erro no upload: ${msg}`)
       setImagePreview(form.image_url)
+      if (fileRef.current) fileRef.current.value = ''
     } finally {
       setUploading(false)
     }
@@ -120,6 +130,7 @@ export default function ServicosPage() {
 
   const handleSave = useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
+    setSaveError('')
     const payload = {
       nome: form.nome,
       descricao: form.descricao || null,
@@ -128,8 +139,13 @@ export default function ServicosPage() {
       status: form.status,
       image_url: form.image_url || null,
     }
-    await upsert.mutateAsync(editing ? { ...payload, id: editing.id } : payload as Parameters<typeof upsert.mutateAsync>[0])
-    setModalOpen(false)
+    try {
+      await upsert.mutateAsync(editing ? { ...payload, id: editing.id } : payload as Parameters<typeof upsert.mutateAsync>[0])
+      setModalOpen(false)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      setSaveError(`Erro ao salvar: ${msg}`)
+    }
   }, [form, editing, upsert])
 
   const field = (f: keyof FormData, v: string) => setForm((p) => ({ ...p, [f]: v }))
@@ -281,6 +297,9 @@ export default function ServicosPage() {
                 <span className="text-xs opacity-60">JPG, PNG ou WebP · máx. 5 MB</span>
               </button>
             )}
+            {uploadError && (
+              <p className="mt-1.5 text-xs text-red-600 bg-red-50 rounded-md px-3 py-2">{uploadError}</p>
+            )}
             <input
               ref={fileRef}
               type="file"
@@ -320,6 +339,9 @@ export default function ServicosPage() {
               </select>
             </div>
           </div>
+          {saveError && (
+            <p className="text-xs text-red-600 bg-red-50 rounded-md px-3 py-2">{saveError}</p>
+          )}
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className="flex-1 h-10 rounded-lg border border-input text-sm font-medium hover:bg-muted transition-colors">Cancelar</button>
             <button type="submit" disabled={upsert.isPending || uploading} className="flex-1 h-10 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-60">

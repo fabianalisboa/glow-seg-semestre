@@ -70,6 +70,7 @@ export default function ConfiguracoesPage() {
   const { data: config, isLoading } = useConfiguracoes()
   const save = useSaveConfiguracoes()
   const [saved, setSaved] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -124,6 +125,8 @@ export default function ConfiguracoesPage() {
 
   const handleSave = useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
+    setSaveError('')
+    try {
     await save.mutateAsync({
       nome_clinica: form.nome_clinica,
       logo_url: form.logo_url || null,
@@ -140,6 +143,10 @@ export default function ConfiguracoesPage() {
     })
     setSaved(true)
     setTimeout(() => setSaved(false), 3000)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      setSaveError(`Erro ao salvar: ${msg}`)
+    }
   }, [form, save])
 
   if (isLoading) {
@@ -302,6 +309,14 @@ export default function ConfiguracoesPage() {
           />
         </Section>
       </div>
+
+      {saveError && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+          <p className="text-sm text-red-700 font-medium">Não foi possível salvar</p>
+          <p className="text-xs text-red-600 mt-1">{saveError}</p>
+          <p className="text-xs text-muted-foreground mt-2">Execute o SQL em <code className="bg-muted px-1 rounded">database/migration_rls_e_colunas.sql</code> no Supabase Dashboard e tente novamente.</p>
+        </div>
+      )}
 
       {/* Botão salvar mobile */}
       <div className="lg:hidden">
