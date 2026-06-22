@@ -1,0 +1,299 @@
+import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { supabase } from '@/integrations/supabase/client'
+import { formatCurrency } from '@/lib/utils'
+import {
+  Sparkles, Clock, Star, Phone, Instagram, MapPin,
+  ArrowRight, Shield, Award, Heart
+} from 'lucide-react'
+import type { Servico } from '@/types'
+
+function useServicosPublicos() {
+  return useQuery({
+    queryKey: ['servicos-publicos'],
+    queryFn: async (): Promise<Servico[]> => {
+      const { data, error } = await supabase
+        .from('servicos')
+        .select('id, nome, descricao, valor, duracao_minutos, status, created_at')
+        .eq('status', 'ativo')
+        .order('created_at', { ascending: true })
+      if (error) throw error
+      return data ?? []
+    },
+  })
+}
+
+const DIFERENCIAIS = [
+  { icon: Shield, title: 'Produtos Premium', desc: 'Apenas marcas certificadas e dermatologicamente testadas.' },
+  { icon: Award, title: 'Especialistas Certificadas', desc: 'Profissionais com formação técnica e atualização constante.' },
+  { icon: Heart, title: 'Cuidado Personalizado', desc: 'Cada atendimento é único, pensado especialmente para você.' },
+  { icon: Star, title: 'Resultados Reais', desc: 'Técnicas modernas que entregam transformação visível.' },
+]
+
+const DEPOIMENTOS = [
+  { nome: 'Ana Paula R.', texto: 'A Fabiana é incrível! Minha pele nunca esteve tão bonita. A limpeza de pele foi maravilhosa, saí renovada.', nota: 5 },
+  { nome: 'Mariana S.', texto: 'Profissional super atenciosa, ambiente aconchegante e resultados que falam por si. Já virei cliente fiel!', nota: 5 },
+  { nome: 'Fernanda L.', texto: 'Fiz extensão de cílios e amei o resultado. Trabalho impecável, muito caprichado. Super recomendo!', nota: 5 },
+]
+
+export default function HomePage() {
+  const { data: servicos = [], isLoading } = useServicosPublicos()
+
+  return (
+    <div>
+      {/* HERO */}
+      <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-gradient-to-br from-rose-50 via-pink-50 to-white">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full bg-rose-100/60 blur-3xl" />
+          <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] rounded-full bg-pink-100/60 blur-3xl" />
+        </div>
+
+        <div className="relative max-w-6xl mx-auto px-4 py-20 md:py-28 grid md:grid-cols-2 gap-12 items-center">
+          <div className="animate-fade-up">
+            <div className="inline-flex items-center gap-2 bg-white/80 border border-rose-200 rounded-full px-4 py-1.5 text-xs font-medium text-primary mb-6">
+              <Sparkles className="w-3.5 h-3.5" />
+              Clínica de Estética Premium · Pelotas–RS
+            </div>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-semibold text-foreground leading-tight mb-4">
+              Realce sua{' '}
+              <span className="text-primary italic">beleza natural</span>{' '}
+              com quem entende de você
+            </h1>
+            <p className="text-lg text-muted-foreground leading-relaxed mb-8">
+              Tratamentos estéticos exclusivos, produtos premium e um ambiente pensado para o seu bem-estar.
+              Aqui, cada detalhe é para você se sentir incrível.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link
+                to="/agendar"
+                className="inline-flex items-center justify-center gap-2 bg-primary text-white px-7 py-3.5 rounded-full text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30"
+              >
+                Agendar Horário <ArrowRight className="w-4 h-4" />
+              </Link>
+              <a
+                href="#servicos"
+                className="inline-flex items-center justify-center gap-2 bg-white text-foreground border border-border px-7 py-3.5 rounded-full text-sm font-semibold hover:bg-muted transition-all"
+              >
+                Ver Serviços
+              </a>
+            </div>
+            <div className="flex items-center gap-6 mt-10">
+              <div className="text-center">
+                <p className="text-2xl font-serif font-semibold text-foreground">500+</p>
+                <p className="text-xs text-muted-foreground">Clientes atendidas</p>
+              </div>
+              <div className="w-px h-10 bg-border" />
+              <div className="text-center">
+                <p className="text-2xl font-serif font-semibold text-foreground">5★</p>
+                <p className="text-xs text-muted-foreground">Avaliação média</p>
+              </div>
+              <div className="w-px h-10 bg-border" />
+              <div className="text-center">
+                <p className="text-2xl font-serif font-semibold text-foreground">3+</p>
+                <p className="text-xs text-muted-foreground">Anos de experiência</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Hero visual */}
+          <div className="hidden md:flex justify-center items-center">
+            <div className="relative w-80 h-80">
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-rose-200 to-pink-300 opacity-30 animate-pulse" />
+              <div className="absolute inset-4 rounded-full bg-gradient-to-br from-rose-100 to-pink-200 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-3">
+                    <Sparkles className="w-10 h-10 text-primary" />
+                  </div>
+                  <p className="font-serif text-2xl font-semibold text-primary">Glow Beauty</p>
+                  <p className="text-sm text-muted-foreground mt-1">Cuidado que transforma</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SERVIÇOS */}
+      <section id="servicos" className="py-20 px-4 bg-white">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-primary text-sm font-semibold uppercase tracking-wider mb-2">O que oferecemos</p>
+            <h2 className="text-3xl md:text-4xl font-serif font-semibold text-foreground mb-3">
+              Nossos Serviços
+            </h2>
+            <p className="text-muted-foreground max-w-lg mx-auto">
+              Do simples ao especial, temos o tratamento certo para realçar o que você tem de mais bonito.
+            </p>
+          </div>
+
+          {isLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-48 rounded-2xl bg-muted animate-pulse" />
+              ))}
+            </div>
+          ) : servicos.length === 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {[
+                { nome: 'Limpeza de Pele', descricao: 'Limpeza profunda com extração e máscara hidratante', valor: 120, duracao_minutos: 60 },
+                { nome: 'Design de Sobrancelhas', descricao: 'Modelagem com linha e coloração', valor: 50, duracao_minutos: 30 },
+                { nome: 'Extensão de Cílios', descricao: 'Aplicação fio a fio em cílios naturais', valor: 180, duracao_minutos: 120 },
+                { nome: 'Massagem Relaxante', descricao: 'Massagem corporal com óleos essenciais', valor: 150, duracao_minutos: 60 },
+                { nome: 'Peeling Químico', descricao: 'Renovação celular com ácidos profissionais', valor: 200, duracao_minutos: 45 },
+                { nome: 'Hidratação Capilar', descricao: 'Tratamento intensivo para cabelos ressecados', valor: 80, duracao_minutos: 40 },
+              ].map((s, i) => (
+                <ServicoCard key={i} servico={s as Servico} />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {servicos.map((s) => <ServicoCard key={s.id} servico={s} />)}
+            </div>
+          )}
+
+          <div className="text-center mt-10">
+            <Link
+              to="/agendar"
+              className="inline-flex items-center gap-2 bg-primary text-white px-8 py-3.5 rounded-full text-sm font-semibold hover:bg-primary/90 transition-all shadow-md shadow-primary/20"
+            >
+              Agendar um serviço <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* SOBRE */}
+      <section id="sobre" className="py-20 px-4 bg-gradient-to-br from-rose-50 to-pink-50">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+          <div className="flex justify-center">
+            <div className="relative">
+              <div className="w-64 h-64 md:w-80 md:h-80 rounded-3xl bg-gradient-to-br from-rose-200 to-pink-300 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="w-16 h-16 rounded-full bg-white/50 flex items-center justify-center mx-auto mb-3">
+                    <Heart className="w-8 h-8 text-primary" />
+                  </div>
+                  <p className="font-serif text-xl font-semibold text-primary">Fabiana</p>
+                  <p className="text-sm text-primary/70">Especialista em Estética</p>
+                </div>
+              </div>
+              <div className="absolute -bottom-4 -right-4 bg-white rounded-2xl shadow-lg px-4 py-3 border border-rose-100">
+                <p className="text-2xl font-serif font-bold text-primary">3+</p>
+                <p className="text-xs text-muted-foreground">Anos de experiência</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p className="text-primary text-sm font-semibold uppercase tracking-wider mb-2">Sobre mim</p>
+            <h2 className="text-3xl md:text-4xl font-serif font-semibold text-foreground mb-5">
+              Paixão pela estética,<br />comprometimento com você
+            </h2>
+            <p className="text-muted-foreground leading-relaxed mb-4">
+              Sou Fabiana Pinheiro Lisboa, esteticista especializada em cuidados faciais e corporais.
+              Minha missão é ajudar cada cliente a se sentir mais confiante e bonita, com tratamentos
+              que respeitam a individualidade de cada pessoa.
+            </p>
+            <p className="text-muted-foreground leading-relaxed mb-6">
+              Formada em Estética e Cosmetologia, estou em constante atualização para oferecer as
+              técnicas mais modernas do mercado, sempre com produtos de alta qualidade e segurança.
+            </p>
+            <div className="grid grid-cols-2 gap-4">
+              {DIFERENCIAIS.map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="flex gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Icon className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">{title}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* DEPOIMENTOS */}
+      <section className="py-20 px-4 bg-white">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-primary text-sm font-semibold uppercase tracking-wider mb-2">Depoimentos</p>
+            <h2 className="text-3xl md:text-4xl font-serif font-semibold text-foreground">
+              O que nossas clientes dizem
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {DEPOIMENTOS.map((d, i) => (
+              <div key={i} className="bg-rose-50 rounded-2xl p-6 border border-rose-100">
+                <div className="flex gap-0.5 mb-4">
+                  {Array.from({ length: d.nota }).map((_, j) => (
+                    <Star key={j} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                  ))}
+                </div>
+                <p className="text-foreground text-sm leading-relaxed mb-4 italic">"{d.texto}"</p>
+                <p className="text-sm font-semibold text-primary">{d.nome}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CONTATO CTA */}
+      <section id="contato" className="py-20 px-4 bg-gradient-to-br from-[#a0536a] to-[#7a3a50]">
+        <div className="max-w-3xl mx-auto text-center text-white">
+          <h2 className="text-3xl md:text-4xl font-serif font-semibold mb-4">
+            Pronta para se cuidar?
+          </h2>
+          <p className="text-white/75 text-lg mb-8">
+            Agende seu horário agora e dê o primeiro passo para a versão mais radiante de você.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
+            <Link
+              to="/agendar"
+              className="inline-flex items-center justify-center gap-2 bg-white text-primary px-8 py-3.5 rounded-full text-sm font-semibold hover:bg-white/90 transition-all shadow-lg"
+            >
+              Agendar Online <ArrowRight className="w-4 h-4" />
+            </Link>
+            <a
+              href="https://wa.me/5553999999999"
+              className="inline-flex items-center justify-center gap-2 bg-white/10 border border-white/30 text-white px-8 py-3.5 rounded-full text-sm font-semibold hover:bg-white/20 transition-all"
+            >
+              <Phone className="w-4 h-4" /> WhatsApp
+            </a>
+          </div>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 text-white/60 text-sm">
+            <a href="https://instagram.com/fabianaglow" className="flex items-center gap-2 hover:text-white transition-colors">
+              <Instagram className="w-4 h-4" /> @fabianaglow
+            </a>
+            <span className="flex items-center gap-2">
+              <MapPin className="w-4 h-4" /> Pelotas – RS
+            </span>
+            <span className="flex items-center gap-2">
+              <Clock className="w-4 h-4" /> Seg–Sex: 9h–19h | Sáb: 9h–17h
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function ServicoCard({ servico }: { servico: Servico }) {
+  return (
+    <div className="group bg-white border border-border rounded-2xl p-6 hover:shadow-lg hover:border-primary/20 transition-all duration-200">
+      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+        <Sparkles className="w-5 h-5 text-primary" />
+      </div>
+      <h3 className="font-serif font-semibold text-foreground text-lg mb-2">{servico.nome}</h3>
+      {servico.descricao && (
+        <p className="text-muted-foreground text-sm leading-relaxed mb-4">{servico.descricao}</p>
+      )}
+      <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/50">
+        <span className="text-primary font-semibold text-lg">{formatCurrency(servico.valor)}</span>
+        <span className="text-xs text-muted-foreground flex items-center gap-1">
+          <Clock className="w-3 h-3" /> {servico.duracao_minutos} min
+        </span>
+      </div>
+    </div>
+  )
+}
