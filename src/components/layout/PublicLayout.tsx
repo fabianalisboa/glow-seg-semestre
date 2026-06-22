@@ -1,5 +1,5 @@
 import { Outlet, Link } from 'react-router-dom'
-import { Sparkles, Phone, Instagram, MapPin, Menu, X } from 'lucide-react'
+import { Phone, Instagram, MapPin, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -18,8 +18,8 @@ export default function PublicLayout() {
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-rose-100 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-white" />
+            <div className="w-8 h-8 rounded-full bg-primary overflow-hidden flex items-center justify-center">
+              <img src="/icons/favicon.ico" alt="Glow Beauty" className="w-full h-full object-contain" />
             </div>
             <span className="font-serif font-semibold text-lg text-foreground">
               Glow Beauty
@@ -93,7 +93,7 @@ export default function PublicLayout() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="w-5 h-5 text-rose-300" />
+                <img src="/icons/favicon.ico" alt="Glow Beauty" className="w-5 h-5 object-contain" />
                 <span className="font-serif text-lg font-semibold">Glow Beauty</span>
               </div>
               <p className="text-white/60 text-sm leading-relaxed">
