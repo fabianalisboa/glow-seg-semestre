@@ -1,13 +1,40 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { useServicos, useUpsertServico, useDeleteServico } from '@/hooks/useServicos'
 import { formatCurrency } from '@/lib/utils'
+import { supabase } from '@/integrations/supabase/client'
 import Modal from '@/components/shared/Modal'
 import StatusBadge from '@/components/shared/StatusBadge'
-import { Plus, Search, Edit, Trash2, Scissors, Clock } from 'lucide-react'
+import { Plus, Search, Edit, Trash2, Scissors, Clock, ImagePlus, X } from 'lucide-react'
 import type { Servico } from '@/types'
 
-type FormData = { nome: string; descricao: string; valor: string; duracao_minutos: string; status: 'ativo' | 'inativo' }
-const EMPTY: FormData = { nome: '', descricao: '', valor: '', duracao_minutos: '60', status: 'ativo' }
+const FALLBACK_IMG = '/Logo Glow Beauty.png'
+
+type FormData = {
+  nome: string
+  descricao: string
+  valor: string
+  duracao_minutos: string
+  status: 'ativo' | 'inativo'
+  image_url: string
+}
+
+const EMPTY: FormData = {
+  nome: '',
+  descricao: '',
+  valor: '',
+  duracao_minutos: '60',
+  status: 'ativo',
+  image_url: '',
+}
+
+async function uploadServiceImage(file: File): Promise<string> {
+  const ext = file.name.split('.').pop()
+  const path = `${Date.now()}.${ext}`
+  const { error } = await supabase.storage.from('servico-imagens').upload(path, file, { upsert: true })
+  if (error) throw error
+  const { data } = supabase.storage.from('servico-imagens').getPublicUrl(path)
+  return data.publicUrl
+}
 
 export default function ServicosPage() {
   const { data: servicos = [], isLoading } = useServicos()
@@ -19,19 +46,65 @@ export default function ServicosPage() {
   const [editing, setEditing] = useState<Servico | null>(null)
   const [form, setForm] = useState<FormData>(EMPTY)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
+  const [imagePreview, setImagePreview] = useState<string>('')
+  const [uploading, setUploading] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
 
   const filtered = servicos.filter((s) => s.nome.toLowerCase().includes(search.toLowerCase()))
 
-  const openCreate = useCallback(() => { setEditing(null); setForm(EMPTY); setModalOpen(true) }, [])
+  const openCreate = useCallback(() => {
+    setEditing(null)
+    setForm(EMPTY)
+    setImagePreview('')
+    setModalOpen(true)
+  }, [])
+
   const openEdit = useCallback((s: Servico) => {
     setEditing(s)
-    setForm({ nome: s.nome, descricao: s.descricao ?? '', valor: String(s.valor), duracao_minutos: String(s.duracao_minutos), status: s.status })
+    setForm({
+      nome: s.nome,
+      descricao: s.descricao ?? '',
+      valor: String(s.valor),
+      duracao_minutos: String(s.duracao_minutos),
+      status: s.status,
+      image_url: s.image_url ?? '',
+    })
+    setImagePreview(s.image_url ?? '')
     setModalOpen(true)
+  }, [])
+
+  const handleImageChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const preview = URL.createObjectURL(file)
+    setImagePreview(preview)
+    setUploading(true)
+    try {
+      const url = await uploadServiceImage(file)
+      setForm((p) => ({ ...p, image_url: url }))
+    } catch {
+      setImagePreview(form.image_url)
+    } finally {
+      setUploading(false)
+    }
+  }, [form.image_url])
+
+  const handleRemoveImage = useCallback(() => {
+    setImagePreview('')
+    setForm((p) => ({ ...p, image_url: '' }))
+    if (fileRef.current) fileRef.current.value = ''
   }, [])
 
   const handleSave = useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
-    const payload = { nome: form.nome, descricao: form.descricao || null, valor: parseFloat(form.valor), duracao_minutos: parseInt(form.duracao_minutos), status: form.status }
+    const payload = {
+      nome: form.nome,
+      descricao: form.descricao || null,
+      valor: parseFloat(form.valor),
+      duracao_minutos: parseInt(form.duracao_minutos),
+      status: form.status,
+      image_url: form.image_url || null,
+    }
     await upsert.mutateAsync(editing ? { ...payload, id: editing.id } : payload as Parameters<typeof upsert.mutateAsync>[0])
     setModalOpen(false)
   }, [form, editing, upsert])
@@ -78,8 +151,18 @@ export default function ServicosPage() {
                 {filtered.map((s) => (
                   <tr key={s.id} className="hover:bg-muted/20 transition-colors">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-foreground">{s.nome}</p>
-                      {s.descricao && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{s.descricao}</p>}
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={s.image_url || FALLBACK_IMG}
+                          alt={s.nome}
+                          className="w-10 h-10 rounded-lg object-cover flex-shrink-0 border border-border"
+                          onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK_IMG }}
+                        />
+                        <div>
+                          <p className="font-medium text-foreground">{s.nome}</p>
+                          {s.descricao && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{s.descricao}</p>}
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
                       <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {s.duracao_minutos} min</span>
@@ -102,6 +185,52 @@ export default function ServicosPage() {
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Editar Serviço' : 'Novo Serviço'}>
         <form onSubmit={handleSave} className="space-y-4">
+          {/* Imagem */}
+          <div>
+            <label className="block text-xs font-medium text-muted-foreground mb-1.5">Imagem do serviço</label>
+            {imagePreview ? (
+              <div className="relative">
+                <img
+                  src={imagePreview}
+                  alt="Preview"
+                  className="w-full h-40 object-cover rounded-lg border border-input"
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK_IMG }}
+                />
+                {uploading && (
+                  <div className="absolute inset-0 bg-black/40 rounded-lg flex items-center justify-center">
+                    <span className="text-white text-xs font-medium">Enviando...</span>
+                  </div>
+                )}
+                {!uploading && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveImage}
+                    className="absolute top-2 right-2 w-6 h-6 bg-white rounded-full flex items-center justify-center shadow hover:bg-red-50 transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5 text-muted-foreground hover:text-red-600" />
+                  </button>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="w-full h-28 rounded-lg border-2 border-dashed border-input hover:border-primary/40 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+              >
+                <ImagePlus className="w-6 h-6" />
+                <span className="text-xs">Clique para adicionar imagem</span>
+                <span className="text-xs opacity-60">JPG, PNG ou WebP · máx. 5 MB</span>
+              </button>
+            )}
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={handleImageChange}
+            />
+          </div>
+
           <div>
             <label className="block text-xs font-medium text-muted-foreground mb-1.5">Nome do serviço *</label>
             <input type="text" required value={form.nome} onChange={(e) => field('nome', e.target.value)}
@@ -134,7 +263,7 @@ export default function ServicosPage() {
           </div>
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className="flex-1 h-10 rounded-lg border border-input text-sm font-medium hover:bg-muted transition-colors">Cancelar</button>
-            <button type="submit" disabled={upsert.isPending} className="flex-1 h-10 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-60">
+            <button type="submit" disabled={upsert.isPending || uploading} className="flex-1 h-10 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-60">
               {upsert.isPending ? 'Salvando...' : 'Salvar'}
             </button>
           </div>

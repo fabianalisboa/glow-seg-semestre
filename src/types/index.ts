@@ -25,6 +25,7 @@ export interface Servico {
   valor: number
   duracao_minutos: number
   status: 'ativo' | 'inativo'
+  image_url?: string | null
   created_at: string
 }
 
