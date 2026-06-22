@@ -32,8 +32,8 @@ export default function AdminLayout() {
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className="h-16 flex items-center gap-2.5 px-5 border-b border-white/10">
-        <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
-          <Sparkles className="w-4 h-4 text-white" />
+        <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-white/20">
+          <img src="/icons/favicon.ico" alt="Glow Beauty" className="w-full h-full object-contain" />
         </div>
         <div>
           <p className="font-serif text-white text-sm font-semibold leading-tight">Glow Beauty</p>
