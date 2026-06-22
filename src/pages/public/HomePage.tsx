@@ -8,6 +8,27 @@ import {
 } from 'lucide-react'
 import type { Servico } from '@/types'
 
+function getServiceImage(nome: string): string {
+  const n = nome.toLowerCase()
+  if (n.includes('cílio') || n.includes('cilio'))
+    return 'https://images.unsplash.com/photo-1583001931096-959e9a1a6223?w=400&h=220&fit=crop&q=80'
+  if (n.includes('sobrancelha'))
+    return 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=400&h=220&fit=crop&q=80'
+  if (n.includes('massagem') || n.includes('corporal'))
+    return 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=400&h=220&fit=crop&q=80'
+  if (n.includes('capilar') || n.includes('cabelo'))
+    return 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&h=220&fit=crop&q=80'
+  if (n.includes('peeling'))
+    return 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=400&h=220&fit=crop&q=80'
+  if (n.includes('limpeza') || n.includes('pele') || n.includes('facial'))
+    return 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=400&h=220&fit=crop&q=80'
+  if (n.includes('maquiagem') || n.includes('make'))
+    return 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=400&h=220&fit=crop&q=80'
+  if (n.includes('manicure') || n.includes('unha'))
+    return 'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=400&h=220&fit=crop&q=80'
+  return 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=400&h=220&fit=crop&q=80'
+}
+
 function useServicosPublicos() {
   return useQuery({
     queryKey: ['servicos-publicos'],
@@ -95,18 +116,21 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Hero visual */}
+          {/* Hero visual - Foto da Fabiana */}
           <div className="hidden md:flex justify-center items-center">
-            <div className="relative w-80 h-80">
-              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-rose-200 to-pink-300 opacity-30 animate-pulse" />
-              <div className="absolute inset-4 rounded-full bg-gradient-to-br from-rose-100 to-pink-200 flex items-center justify-center">
-                <div className="text-center">
-                  <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-3">
-                    <Sparkles className="w-10 h-10 text-primary" />
-                  </div>
-                  <p className="font-serif text-2xl font-semibold text-primary">Glow Beauty</p>
-                  <p className="text-sm text-muted-foreground mt-1">Cuidado que transforma</p>
+            <div className="relative">
+              <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-rose-200 to-pink-300 opacity-40 blur-xl" />
+              <img
+                src="/fabiana.jpg"
+                alt="Fabiana Pinheiro Lisboa - Especialista em Estética"
+                className="relative w-72 h-[420px] object-cover object-top rounded-3xl shadow-2xl shadow-primary/20"
+              />
+              <div className="absolute -bottom-4 -right-4 bg-white rounded-2xl shadow-lg px-4 py-3 border border-rose-100">
+                <div className="flex items-center gap-1">
+                  <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                  <span className="font-serif font-bold text-foreground text-sm">5.0</span>
                 </div>
+                <p className="text-xs text-muted-foreground">+500 clientes</p>
               </div>
             </div>
           </div>
@@ -167,15 +191,11 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
           <div className="flex justify-center">
             <div className="relative">
-              <div className="w-64 h-64 md:w-80 md:h-80 rounded-3xl bg-gradient-to-br from-rose-200 to-pink-300 flex items-center justify-center">
-                <div className="text-center">
-                  <div className="w-16 h-16 rounded-full bg-white/50 flex items-center justify-center mx-auto mb-3">
-                    <Heart className="w-8 h-8 text-primary" />
-                  </div>
-                  <p className="font-serif text-xl font-semibold text-primary">Fabiana</p>
-                  <p className="text-sm text-primary/70">Especialista em Estética</p>
-                </div>
-              </div>
+              <img
+                src="/fabiana.jpg"
+                alt="Fabiana Pinheiro Lisboa - Especialista em Estética"
+                className="w-64 h-80 md:w-80 md:h-96 object-cover object-top rounded-3xl shadow-xl shadow-primary/15"
+              />
               <div className="absolute -bottom-4 -right-4 bg-white rounded-2xl shadow-lg px-4 py-3 border border-rose-100">
                 <p className="text-2xl font-serif font-bold text-primary">3+</p>
                 <p className="text-xs text-muted-foreground">Anos de experiência</p>
@@ -280,19 +300,25 @@ export default function HomePage() {
 
 function ServicoCard({ servico }: { servico: Servico }) {
   return (
-    <div className="group bg-white border border-border rounded-2xl p-6 hover:shadow-lg hover:border-primary/20 transition-all duration-200">
-      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-        <Sparkles className="w-5 h-5 text-primary" />
+    <div className="group bg-white border border-border rounded-2xl overflow-hidden hover:shadow-lg hover:border-primary/20 transition-all duration-200">
+      <div className="h-36 overflow-hidden">
+        <img
+          src={getServiceImage(servico.nome)}
+          alt={servico.nome}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
       </div>
-      <h3 className="font-serif font-semibold text-foreground text-lg mb-2">{servico.nome}</h3>
-      {servico.descricao && (
-        <p className="text-muted-foreground text-sm leading-relaxed mb-4">{servico.descricao}</p>
-      )}
-      <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/50">
-        <span className="text-primary font-semibold text-lg">{formatCurrency(servico.valor)}</span>
-        <span className="text-xs text-muted-foreground flex items-center gap-1">
-          <Clock className="w-3 h-3" /> {servico.duracao_minutos} min
-        </span>
+      <div className="p-5">
+        <h3 className="font-serif font-semibold text-foreground text-lg mb-2">{servico.nome}</h3>
+        {servico.descricao && (
+          <p className="text-muted-foreground text-sm leading-relaxed mb-4">{servico.descricao}</p>
+        )}
+        <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/50">
+          <span className="text-primary font-semibold text-lg">{formatCurrency(servico.valor)}</span>
+          <span className="text-xs text-muted-foreground flex items-center gap-1">
+            <Clock className="w-3 h-3" /> {servico.duracao_minutos} min
+          </span>
+        </div>
       </div>
     </div>
   )
