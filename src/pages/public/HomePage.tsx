@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { formatCurrency } from '@/lib/utils'
 import {
   Sparkles, Clock, Star, Phone, Instagram, MapPin,
-  ArrowRight, Shield, Award, Heart
+  ArrowRight, Shield, Award, Heart, X, CalendarCheck
 } from 'lucide-react'
 import type { Servico } from '@/types'
 import { useConfiguracoes } from '@/hooks/useConfiguracoes'
@@ -59,6 +60,8 @@ function waUrl(tel: string | null | undefined): string {
 export default function HomePage() {
   const { data: servicos = [], isLoading } = useServicosPublicos()
   const { data: config } = useConfiguracoes()
+  const [selectedServico, setSelectedServico] = useState<Servico | null>(null)
+  const closeModal = useCallback(() => setSelectedServico(null), [])
 
   return (
     <div>
@@ -168,12 +171,12 @@ export default function HomePage() {
                 { nome: 'Peeling Químico', descricao: 'Renovação celular com ácidos profissionais', valor: 200, duracao_minutos: 45 },
                 { nome: 'Hidratação Capilar', descricao: 'Tratamento intensivo para cabelos ressecados', valor: 80, duracao_minutos: 40 },
               ].map((s, i) => (
-                <ServicoCard key={i} servico={s as Servico} />
+                <ServicoCard key={i} servico={s as Servico} onOpen={setSelectedServico} />
               ))}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {servicos.map((s) => <ServicoCard key={s.id} servico={s} />)}
+              {servicos.map((s) => <ServicoCard key={s.id} servico={s} onOpen={setSelectedServico} />)}
             </div>
           )}
 
@@ -311,31 +314,120 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {selectedServico && <ServicoModal servico={selectedServico} onClose={closeModal} />}
     </div>
   )
 }
 
-function ServicoCard({ servico }: { servico: Servico }) {
+function ServicoCard({ servico, onOpen }: { servico: Servico; onOpen: (s: Servico) => void }) {
   return (
-    <div className="group bg-white border border-border rounded-2xl overflow-hidden hover:shadow-lg hover:border-primary/20 transition-all duration-200">
-      <div className="h-36 overflow-hidden bg-rose-50">
+    <button
+      type="button"
+      onClick={() => onOpen(servico)}
+      className="group bg-white border border-border rounded-2xl overflow-hidden hover:shadow-lg hover:border-primary/20 transition-all duration-200 text-left w-full"
+    >
+      <div className="h-44 overflow-hidden bg-rose-50 relative">
         <img
           src={servico.image_url || FALLBACK_IMG}
           alt={servico.nome}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK_IMG }}
         />
+        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-200 flex items-center justify-center">
+          <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 text-primary text-xs font-semibold px-3 py-1.5 rounded-full shadow">
+            Ver detalhes
+          </span>
+        </div>
       </div>
       <div className="p-5">
         <h3 className="font-serif font-semibold text-foreground text-lg mb-2">{servico.nome}</h3>
         {servico.descricao && (
-          <p className="text-muted-foreground text-sm leading-relaxed mb-4">{servico.descricao}</p>
+          <p className="text-muted-foreground text-sm leading-relaxed mb-4 line-clamp-2">{servico.descricao}</p>
         )}
         <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/50">
           <span className="text-primary font-semibold text-lg">{formatCurrency(servico.valor)}</span>
           <span className="text-xs text-muted-foreground flex items-center gap-1">
             <Clock className="w-3 h-3" /> {servico.duracao_minutos} min
           </span>
+        </div>
+      </div>
+    </button>
+  )
+}
+
+function ServicoModal({ servico, onClose }: { servico: Servico; onClose: () => void }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', h)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', h)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+
+      <div className="relative bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-hidden flex flex-col">
+        {/* Imagem hero */}
+        <div className="relative h-56 bg-rose-50 flex-shrink-0">
+          <img
+            src={servico.image_url || FALLBACK_IMG}
+            alt={servico.nome}
+            className="w-full h-full object-cover"
+            onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK_IMG }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+          <button
+            onClick={onClose}
+            className="absolute top-3 right-3 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center shadow hover:bg-white transition-colors"
+            aria-label="Fechar"
+          >
+            <X className="w-4 h-4 text-foreground" />
+          </button>
+        </div>
+
+        {/* Conteúdo */}
+        <div className="p-6 overflow-y-auto flex-1 space-y-5">
+          <div>
+            <h2 className="font-serif font-semibold text-2xl text-foreground mb-2">{servico.nome}</h2>
+            {servico.descricao && (
+              <p className="text-muted-foreground leading-relaxed">{servico.descricao}</p>
+            )}
+          </div>
+
+          {/* Detalhes */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-rose-50 rounded-2xl p-4 text-center">
+              <p className="text-xs text-muted-foreground mb-1">Valor</p>
+              <p className="text-primary font-bold text-2xl font-serif">{formatCurrency(servico.valor)}</p>
+            </div>
+            <div className="bg-rose-50 rounded-2xl p-4 text-center">
+              <p className="text-xs text-muted-foreground mb-1">Duração</p>
+              <div className="flex items-center justify-center gap-1">
+                <Clock className="w-4 h-4 text-primary" />
+                <p className="text-foreground font-bold text-2xl font-serif">{servico.duracao_minutos}</p>
+                <p className="text-muted-foreground text-sm self-end pb-0.5">min</p>
+              </div>
+            </div>
+          </div>
+
+          {/* CTA */}
+          <Link
+            to={`/agendar?servico=${servico.id}`}
+            onClick={onClose}
+            className="flex items-center justify-center gap-2 w-full bg-primary text-white py-4 rounded-2xl font-semibold text-base hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
+          >
+            <CalendarCheck className="w-5 h-5" />
+            Agendar este Serviço
+          </Link>
+
+          <p className="text-center text-xs text-muted-foreground">
+            Agendamento gratuito e sem compromisso
+          </p>
         </div>
       </div>
     </div>
