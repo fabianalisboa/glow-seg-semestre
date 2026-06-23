@@ -1,5 +1,6 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import { formatCurrency } from '@/lib/utils'
 import { Sparkles, CheckCircle, Clock, AlertCircle } from 'lucide-react'
@@ -33,7 +34,9 @@ function today() {
 }
 
 export default function AgendarPage() {
-  const [form, setForm] = useState<FormData>(INITIAL_FORM)
+  const [searchParams] = useSearchParams()
+  const preServico = searchParams.get('servico') ?? ''
+  const [form, setForm] = useState<FormData>({ ...INITIAL_FORM, servico_id: preServico })
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
 
@@ -49,6 +52,14 @@ export default function AgendarPage() {
       return data ?? []
     },
   })
+
+  // Pré-seleciona serviço quando vem de ?servico=id
+  useEffect(() => {
+    if (preServico && servicos.length > 0) {
+      const existe = servicos.some((s) => s.id === preServico)
+      if (existe) setForm((p) => ({ ...p, servico_id: preServico }))
+    }
+  }, [preServico, servicos])
 
   const { data: profissionais = [] } = useQuery<Profissional[]>({
     queryKey: ['profissionais-agendar'],
