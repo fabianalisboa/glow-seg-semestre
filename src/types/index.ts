@@ -36,7 +36,7 @@ export interface Agendamento {
   servico_id: string
   data_agendamento: string
   horario: string
-  status: 'pendente' | 'confirmado' | 'concluido' | 'cancelado'
+  status: 'pendente' | 'agendando' | 'confirmado' | 'concluido' | 'cancelado'
   observacoes: string | null
   created_at: string
   clientes?: Pick<Cliente, 'id' | 'nome' | 'telefone'>

@@ -8,12 +8,13 @@ import { Calendar, Search, Trash2, ChevronDown, MessageCircle, CalendarCheck, XC
 import type { Agendamento } from '@/types'
 import { isToday, isThisWeek, isThisMonth, parseISO } from 'date-fns'
 
-const STATUS_OPTIONS: Agendamento['status'][] = ['pendente', 'confirmado', 'concluido', 'cancelado']
+const STATUS_OPTIONS: Agendamento['status'][] = ['pendente', 'agendando', 'confirmado', 'concluido', 'cancelado']
 const STATUS_LABELS: Record<string, string> = {
-  pendente: 'Pendente', confirmado: 'Confirmado', concluido: 'Concluído', cancelado: 'Cancelado'
+  pendente: 'Pendente', agendando: 'Agendando', confirmado: 'Confirmado', concluido: 'Concluído', cancelado: 'Cancelado'
 }
 const STATUS_COLORS: Record<string, string> = {
   pendente: 'bg-amber-50 text-amber-700 border-amber-200',
+  agendando: 'bg-purple-50 text-purple-700 border-purple-200',
   confirmado: 'bg-blue-50 text-blue-700 border-blue-200',
   concluido: 'bg-green-50 text-green-700 border-green-200',
   cancelado: 'bg-red-50 text-red-600 border-red-200',
@@ -23,7 +24,7 @@ function whatsappUrl(telefone: string | null | undefined, cliente: string, servi
   if (!telefone) return '#'
   const digits = telefone.replace(/\D/g, '')
   const number = digits.startsWith('55') ? digits : `55${digits}`
-  const msg = `Olá ${cliente}! Confirmando seu agendamento de ${servico} para ${data} às ${hora}. Qualquer dúvida estamos à disposição. — Glow Beauty 💕`
+  const msg = `Olá ${cliente}! Confirmando seu agendamento de ${servico} para ${data} às ${hora}. Qualquer dúvida estamos à disposição. — Glow Beauty ✨`
   return `https://wa.me/${number}?text=${encodeURIComponent(msg)}`
 }
 
@@ -239,7 +240,8 @@ export default function AgendamentosPage() {
                               href={whatsappUrl(a.clientes.telefone, a.clientes.nome ?? '', a.servicos?.nome ?? '', dataLabel, horaLabel)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              title="Contatar via WhatsApp"
+                              title="Enviar confirmação via WhatsApp"
+                              onClick={() => updateStatus.mutate({ id: a.id, status: 'agendando' })}
                               className="p-1.5 rounded hover:bg-[#25D366]/10 text-muted-foreground hover:text-[#128C7E] transition-colors"
                             >
                               <MessageCircle className="w-3.5 h-3.5" />
