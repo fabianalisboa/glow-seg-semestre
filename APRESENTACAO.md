@@ -193,7 +193,7 @@ Lista dos próximos agendamentos do dia
 ✅ Painel com visão total do negócio  
 
 **URL:** https://glow-beauty-rs.vercel.app  
-**GitHub:** https://github.com/fabianalisboa/Glow-Beauty
+**GitHub:** https://github.com/fabianalisboa/Glow-Beauty.git
 
 ---
 
@@ -208,4 +208,5 @@ Lista dos próximos agendamentos do dia
 ---
 
 *Desenvolvido com React + TypeScript + Supabase + Vercel*  
-*Fabiana — 2026*
+*Fabiana Pinheiro Lisboa · Glow-Beauty — 2026*  
+*Email: fabianapinheirolisboa@gmail.com*

@@ -1388,3 +1388,4 @@ Ao criar um novo módulo (ex: `avaliacoes`):
 ---
 
 *Documentação gerada em 26/06/2026 · Glow Beauty v1.0*
+*Desenvolvido por Fabiana Pinheiro Lisboa · Glow-Beauty*

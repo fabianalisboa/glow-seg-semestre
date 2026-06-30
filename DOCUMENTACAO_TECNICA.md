@@ -201,7 +201,7 @@ VITE_SUPABASE_ANON_KEY=<anon-key>
 
 - **Plataforma:** Vercel
 - **URL produção:** https://glow-beauty-rs.vercel.app
-- **GitHub:** https://github.com/fabianalisboa/Glow-Beauty
+- **GitHub:** https://github.com/fabianalisboa/Glow-Beauty.git
 - **Build command:** `npm run build` (tsc + vite build)
 - **Output dir:** `dist`
 - **SPA Routing:** `vercel.json` com rewrite `/*` → `/index.html`
