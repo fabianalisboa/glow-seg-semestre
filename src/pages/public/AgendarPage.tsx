@@ -6,6 +6,15 @@ import { formatCurrency } from '@/lib/utils'
 import { Sparkles, CheckCircle, Clock, AlertCircle } from 'lucide-react'
 import type { Servico, Profissional } from '@/types'
 
+const CLINICA_SLUG = 'glow-beauty'
+const ERRO_GENERICO = 'Não foi possível realizar o agendamento. Tente novamente.'
+const HORARIO_OCUPADO = 'Este horário já está ocupado. Escolha outro horário.'
+
+type DadosPublicos = {
+  servicos: Pick<Servico, 'id' | 'nome' | 'valor' | 'duracao_minutos'>[]
+  profissionais: Pick<Profissional, 'id' | 'nome'>[]
+}
+
 interface FormData {
   nome: string
   telefone: string
@@ -33,6 +42,15 @@ function today() {
   return new Date().toISOString().split('T')[0]
 }
 
+// Formata como (53) 99999-9999 ou (53) 9999-9999, aceitando no máximo 11 dígitos
+function formatarTelefone(valor: string) {
+  const d = valor.replace(/\D/g, '').slice(0, 11)
+  if (d.length <= 2) return d
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
+}
+
 export default function AgendarPage() {
   const [searchParams] = useSearchParams()
   const preServico = searchParams.get('servico') ?? ''
@@ -40,18 +58,16 @@ export default function AgendarPage() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
 
-  const { data: servicos = [] } = useQuery<Servico[]>({
-    queryKey: ['servicos-agendar'],
+  const { data: dados, isLoading: carregandoDados, isError: erroDados } = useQuery<DadosPublicos>({
+    queryKey: ['dados-agendar', CLINICA_SLUG],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('servicos')
-        .select('id, nome, descricao, valor, duracao_minutos, status, created_at')
-        .eq('status', 'ativo')
-        .order('nome')
+      const { data, error } = await supabase.rpc('agendamento_publico_dados', { p_slug: CLINICA_SLUG })
       if (error) throw error
-      return data ?? []
+      return data as DadosPublicos
     },
   })
+  const servicos = dados?.servicos ?? []
+  const profissionais = dados?.profissionais ?? []
 
   // Pré-seleciona serviço quando vem de ?servico=id
   useEffect(() => {
@@ -60,19 +76,6 @@ export default function AgendarPage() {
       if (existe) setForm((p) => ({ ...p, servico_id: preServico }))
     }
   }, [preServico, servicos])
-
-  const { data: profissionais = [] } = useQuery<Profissional[]>({
-    queryKey: ['profissionais-agendar'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('profissionais')
-        .select('id, nome, especialidade, telefone, email, status, created_at')
-        .eq('status', 'ativo')
-        .order('nome')
-      if (error) throw error
-      return data ?? []
-    },
-  })
 
   const servicoSelecionado = servicos.find((s) => s.id === form.servico_id)
 
@@ -86,46 +89,28 @@ export default function AgendarPage() {
     setErrorMsg('')
 
     try {
-      // Cria ou encontra o cliente
-      let clienteId: string
+      const { error } = await supabase.rpc('criar_agendamento_publico', {
+        p_slug: CLINICA_SLUG,
+        p_nome: form.nome,
+        p_telefone: form.telefone,
+        p_email: form.email || null,
+        p_servico_id: form.servico_id,
+        p_profissional_id: form.profissional_id || null,
+        p_data: form.data_agendamento,
+        p_horario: form.horario,
+        p_observacoes: form.observacoes || null,
+      })
 
-      const { data: clienteExistente } = await supabase
-        .from('clientes')
-        .select('id')
-        .eq('telefone', form.telefone)
-        .maybeSingle()
-
-      if (clienteExistente) {
-        clienteId = clienteExistente.id
-      } else {
-        const { data: novoCliente, error: clienteError } = await supabase
-          .from('clientes')
-          .insert({ nome: form.nome, telefone: form.telefone, email: form.email || null })
-          .select('id')
-          .single()
-        if (clienteError) throw clienteError
-        clienteId = novoCliente.id
+      if (error) {
+        setErrorMsg(error.message.includes('horario_ocupado') ? HORARIO_OCUPADO : ERRO_GENERICO)
+        setStatus('error')
+        return
       }
-
-      // Cria o agendamento
-      const { error: agendamentoError } = await supabase
-        .from('agendamentos')
-        .insert({
-          cliente_id: clienteId,
-          profissional_id: form.profissional_id || null,
-          servico_id: form.servico_id,
-          data_agendamento: form.data_agendamento,
-          horario: form.horario,
-          observacoes: form.observacoes || null,
-          status: 'pendente',
-        })
-
-      if (agendamentoError) throw agendamentoError
 
       setStatus('success')
       setForm(INITIAL_FORM)
-    } catch (err) {
-      setErrorMsg('Não foi possível realizar o agendamento. Tente novamente.')
+    } catch {
+      setErrorMsg(ERRO_GENERICO)
       setStatus('error')
     }
   }, [form])
@@ -166,6 +151,13 @@ export default function AgendarPage() {
 
         {/* Form */}
         <div className="bg-white rounded-2xl shadow-sm border border-border p-6 md:p-8">
+          {erroDados && (
+            <div className="flex items-center gap-2 text-destructive bg-destructive/10 rounded-lg px-3 py-2.5 text-sm mb-5">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              Não foi possível carregar os serviços. Atualize a página.
+            </div>
+          )}
+
           {status === 'error' && (
             <div className="flex items-center gap-2 text-destructive bg-destructive/10 rounded-lg px-3 py-2.5 text-sm mb-5">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
@@ -185,7 +177,9 @@ export default function AgendarPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-muted-foreground mb-1.5" htmlFor="telefone">Telefone / WhatsApp *</label>
-                  <input id="telefone" type="tel" required value={form.telefone} onChange={(e) => handleChange('telefone', e.target.value)}
+                  <input id="telefone" type="tel" required maxLength={15} pattern="\(\d{2}\) \d{4,5}-\d{4}"
+                    title="Digite o telefone com DDD, no formato (53) 99999-9999"
+                    value={form.telefone} onChange={(e) => handleChange('telefone', formatarTelefone(e.target.value))}
                     placeholder="(53) 99999-9999" className="w-full h-10 px-3 rounded-lg border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition" />
                 </div>
                 <div>
@@ -203,7 +197,7 @@ export default function AgendarPage() {
                 <label className="block text-xs font-medium text-muted-foreground mb-1.5" htmlFor="servico">Serviço desejado *</label>
                 <select id="servico" required value={form.servico_id} onChange={(e) => handleChange('servico_id', e.target.value)}
                   className="w-full h-10 px-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring transition">
-                  <option value="">Selecione um serviço</option>
+                  <option value="">{carregandoDados ? 'Carregando serviços...' : 'Selecione um serviço'}</option>
                   {servicos.map((s) => (
                     <option key={s.id} value={s.id}>{s.nome} — {formatCurrency(s.valor)}</option>
                   ))}
@@ -229,7 +223,7 @@ export default function AgendarPage() {
                     className="w-full h-10 px-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring transition">
                     <option value="">Sem preferência</option>
                     {profissionais.map((p) => (
-                      <option key={p.id} value={p.id}>{p.nome}{p.especialidade ? ` — ${p.especialidade}` : ''}</option>
+                      <option key={p.id} value={p.id}>{p.nome}</option>
                     ))}
                   </select>
                 </div>
