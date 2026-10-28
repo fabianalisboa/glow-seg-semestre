@@ -1,4 +1,4 @@
-"""Gera Glow-Beauty-Pitch-SATHON.pptx (7 slides, modelo do professor). Uso: python gerar-pitch.py"""
+"""Gera Glow-Beauty-Pitch-SATHON.pptx (8 slides, modelo do professor). Uso: python gerar-pitch.py"""
 from pathlib import Path
 import qrcode
 from pptx import Presentation
@@ -192,6 +192,28 @@ texto(s, 8.9, 4.5, 3.5, 1.2, [("Funcional\n", BRANCO, True), ("Assistente de IA 
 texto(s, 8.9, 5.6, 3.5, 0.3, "RELEASE ATIVA", 12, AZUL, True)
 c = caixa(s, 8.9, 5.95, 3.4, 0.55, fundo="1B2740"); c.adjustments[0] = 0.5
 texto(s, 8.9, 5.95, 3.4, 0.55, "v1.0.0 — Em homologação", 14, AZUL, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+
+# 4b. Aviso no Telegram -----------------------------------------------------------------
+s = slide("Mostre o celular: assim que a cliente confirma, a clínica recebe o aviso. Explique que a gravação do agendamento "
+          "não espera o envio: o aviso vai para uma fila e, se falhar, o sistema tenta de novo 3 vezes.")
+cabecalho(s, "Progresso & Demonstração do Produto", "Aviso automático no Telegram", "Da confirmação da cliente ao celular da clínica, sem travar a tela")
+caixa(s, 0.7, 2.4, 5.6, 4.4)
+passos = [
+    ("1", "A cliente confirma o agendamento", "A tela grava e responde na hora."),
+    ("2", "O banco coloca o aviso numa fila", "Um gatilho cria a mensagem, sem bloquear a gravação."),
+    ("3", "Uma função envia ao Telegram", "O agendador roda a cada minuto."),
+    ("4", "Se falhar, tenta de novo", "3 tentativas, com espera crescente, e o erro fica registrado."),
+]
+for i, (n, t, d) in enumerate(passos):
+    y = 2.65 + i * 1.0
+    o = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(1.0), Inches(y), Inches(0.5), Inches(0.5))
+    o.fill.solid(); o.fill.fore_color.rgb = rgb(AZUL); o.line.fill.background()
+    texto(s, 1.0, y, 0.5, 0.5, n, 14, BG, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+    texto(s, 1.7, y - 0.05, 4.4, 0.35, t, 14, BRANCO, True)
+    texto(s, 1.7, y + 0.3, 4.4, 0.5, d, 11, CINZA)
+s.shapes.add_picture(str(AQUI / "img" / "telegram-notificacao.png"), Inches(6.7), Inches(2.4), Inches(5.9))
+s.shapes.add_picture(str(AQUI / "img" / "telegram-mensagem.png"), Inches(7.4), Inches(4.35), Inches(4.5))
+texto(s, 6.7, 6.6, 5.9, 0.3, "Aviso recebido no celular da clínica (Telegram)", 10, CINZA, False, PP_ALIGN.CENTER)
 
 # 5. Metodologia ------------------------------------------------------------------------
 s = slide("Bloco 1 são medições do sistema, já feitas. Bloco 2 é a usabilidade com profissionais reais de estética de Pelotas, "

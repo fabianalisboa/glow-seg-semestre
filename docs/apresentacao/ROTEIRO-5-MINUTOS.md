@@ -18,7 +18,7 @@ Escrito para ser falado pela Fabiana. Cerca de 650 palavras, em ritmo calmo. Cad
 
 *(Se a clínica parceira der um caso real, conte aqui em uma frase. Sem número inventado.)*
 
-## 1:15 a 2:15 | Slide 4 do vídeo ou demonstração (principal funcionalidade)
+## 1:15 a 2:15 | Slides 5 e 6 (vídeo e aviso no Telegram) (principal funcionalidade)
 
 "A principal funcionalidade é o agendamento online. A cliente abre a página, escolhe o serviço, o profissional e o horário, e confirma. Não precisa de login. Na hora, a clínica recebe um aviso no Telegram, e o agendamento aparece no painel para confirmar.
 
@@ -26,9 +26,13 @@ Na mesma página tem um assistente de IA. A cliente pergunta o endereço, o hor�
 
 Para a clínica, o painel tem agenda, clientes, financeiro, estoque e relatórios que exportam para Excel e PDF."
 
+*(Depois do vídeo, mostre o slide do Telegram: "Assim que a cliente confirma, o aviso chega no celular da clínica. A gravação não espera o envio, e se falhar o sistema tenta de novo 3 vezes.")*
+
 *(Aqui entra o vídeo acelerado, de 60 a 90 segundos, com comentários ao vivo.)*
 
 ## 2:15 a 3:30 | Slides 3 e 4 (arquitetura, modelagem e regras)
+
+*(Se preferir mostrar a arquitetura antes da demonstração, troque a ordem dos blocos; o texto funciona nas duas.)*
 
 "Por trás, a tela é em React e roda como aplicativo no celular. O banco é o Supabase, com PostgreSQL.
 
@@ -36,13 +40,13 @@ O modelo é simples: tudo gira em torno do agendamento, que liga cliente, profis
 
 E aqui está o que eu considero o diferencial: as regras de negócio estão no banco. Primeira, cada clínica só enxerga os próprios dados. Segunda, um profissional não pode ter dois agendamentos ativos no mesmo dia e hora, e cancelar libera o horário. Terceira, todo agendamento novo entra numa fila e é enviado ao Telegram, com três novas tentativas se falhar. Se a regra está só na tela, duas pessoas clicando juntas furam a regra. No banco, não."
 
-## 3:30 a 4:30 | Slide 5 (como validamos)
+## 3:30 a 4:30 | Slide 7 (como validamos)
 
 "Para provar isso, eu testei. Coloquei 200 usuários virtuais tentando o mesmo horário ao mesmo tempo: só 1 agendamento foi aceito, com resposta mediana de 729 milissegundos. Testei o isolamento entre clínicas: zero vazamentos. E testei o assistente com 16 perguntas, incluindo perguntas fora do assunto e tentativas de enganar a IA: acertou as 16, em menos de 2 segundos.
 
 Agora falta a parte humana: aplicar o teste de usabilidade com profissionais reais de estética de Pelotas."
 
-## 4:30 a 5:00 | Slide 6 (próximos passos e encerramento)
+## 4:30 a 5:00 | Slide 8 (próximos passos e encerramento)
 
 "Em novembro, refinamento e o teste de usabilidade. Em dezembro, entrega final e Demo Day. O sistema já está publicado e funcionando, e o QR code leva até ele. Obrigada, e fico à disposição para as perguntas."
 
