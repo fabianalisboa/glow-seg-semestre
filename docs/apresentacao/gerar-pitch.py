@@ -1,10 +1,10 @@
-"""Gera Glow-Beauty-Pitch-SATHON.pptx (6 slides, modelo do professor). Uso: python gerar-pitch.py"""
+"""Gera Glow-Beauty-Pitch-SATHON.pptx (7 slides, modelo do professor). Uso: python gerar-pitch.py"""
 from pathlib import Path
 import qrcode
 from pptx import Presentation
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 
 AQUI = Path(__file__).parent
@@ -132,6 +132,49 @@ texto(s, 7.7, 4.4, 4.6, 1.0, [("RLS por clinica_id, ", AZUL, True), ("fila com n
 texto(s, 7.7, 5.5, 4.6, 0.3, "STACK TECNOLÓGICA", 11, AZUL, True)
 for i, t in enumerate(["React", "TypeScript", "Supabase", "Postgres", "pgvector", "OpenAI", "Telegram", "Vercel"]):
     chip(s, 7.7 + (i % 4) * 1.17, 5.85 + (i // 4) * 0.5, 1.1, t)
+
+# 3b. Modelagem e regras de negócio -----------------------------------------------------
+s = slide("Mostre o modelo de dados em 20 segundos: tudo gira em torno do agendamento, que liga cliente, profissional e serviço. "
+          "Depois leia as regras de negócio: o importante é que elas são garantidas pelo banco, não pela tela.")
+cabecalho(s, "Arquitetura & Complexidade Técnica", "Modelagem & regras de negócio", "O modelo de dados e as regras que o próprio banco garante")
+caixa(s, 0.7, 2.3, 7.2, 4.6)
+texto(s, 0.95, 2.35, 6.7, 0.3, "MODELAGEM (SIMPLIFICADA)", 12, AZUL, True)
+
+
+def entidade(x, y, w, h, nome, campos, cor=LINHA):
+    c = caixa(s, x, y, w, h, fundo="1B2740")
+    c.line.color.rgb = rgb(cor)
+    texto(s, x, y + 0.04, w, 0.3, nome, 12, BRANCO, True, PP_ALIGN.CENTER)
+    texto(s, x, y + 0.36, w, h - 0.38, campos, 9, CINZA, False, PP_ALIGN.CENTER)
+
+
+def liga(x1, y1, x2, y2):
+    ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+    ln.line.color.rgb = rgb(AZUL)
+    ln.line.width = Pt(1.5)
+
+
+entidade(0.95, 2.7, 6.7, 0.55, "clinicas", "clinica_id em todas as tabelas, isolado por RLS", AZUL)
+for i, (n, c) in enumerate([("clientes", "nome, telefone, e-mail"), ("profissionais", "nome, especialidade"), ("servicos", "nome, valor, duração")]):
+    entidade(0.95 + i * 2.35, 3.5, 2.0, 0.8, n, c)
+    liga(1.95 + i * 2.35, 4.3, 1.95 + i * 2.35, 4.6)
+entidade(0.95, 4.6, 6.7, 0.8, "agendamentos", "cliente + profissional + serviço, data, horário, status", ROSA)
+for i, (n, c) in enumerate([("pagamentos", "valor, forma, status"), ("notificacoes_fila", "Telegram, tentativas, erro")]):
+    liga(1.95 + i * 2.35, 5.4, 1.95 + i * 2.35, 5.7)
+    entidade(0.95 + i * 2.35, 5.7, 2.0, 0.8, n, c)
+entidade(5.65, 5.7, 2.0, 0.8, "base_conhecimento", "trechos públicos + vetores (IA)")
+
+caixa(s, 8.2, 2.3, 4.4, 4.6)
+texto(s, 8.45, 2.35, 3.9, 0.3, "REGRAS DE NEGÓCIO", 12, ROSA, True)
+regras = [
+    ("1. Isolamento: ", "cada clínica só enxerga os próprios dados (RLS)."),
+    ("2. Horário único: ", "um profissional não tem dois agendamentos ativos no mesmo dia e hora. Cancelar libera o horário."),
+    ("3. Ciclo do agendamento: ", "pendente, confirmado e concluído, ou cancelado."),
+    ("4. Aviso automático: ", "todo agendamento novo vai para uma fila e chega no Telegram, com 3 tentativas."),
+    ("5. Visitante sem login: ", "agenda só por função do banco, sem acesso direto às tabelas."),
+]
+for i, (t, d) in enumerate(regras):
+    texto(s, 8.45, 2.75 + i * 0.82, 3.95, 0.8, [(t, AZUL, True), (d, CINZA, False)], 11)
 
 # 4. Progresso --------------------------------------------------------------------------
 s = slide("Durante o vídeo (até 3 minutos, sem voz), comente ao vivo: página pública de agendamento, assistente de IA, "
