@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
+import ExportarBotoes from '@/components/shared/ExportarBotoes'
 import { DollarSign, TrendingUp, CreditCard, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
 import { format, subMonths, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -106,9 +107,23 @@ export default function FinanceiroPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-serif font-semibold text-foreground">Financeiro</h1>
-        <p className="text-muted-foreground text-sm">Receitas e pagamentos</p>
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-serif font-semibold text-foreground">Financeiro</h1>
+          <p className="text-muted-foreground text-sm">Receitas e pagamentos</p>
+        </div>
+        <ExportarBotoes
+          titulo="Financeiro"
+          colunas={['Data', 'Cliente', 'Serviço', 'Forma de pagamento', 'Status', 'Valor (R$)']}
+          linhas={pagamentosFiltrados.map((p) => [
+            p.data_pagamento.slice(0, 10).split('-').reverse().join('/'),
+            p.agendamentos?.clientes?.nome ?? '',
+            p.agendamentos?.servicos?.nome ?? '',
+            p.forma_pagamento ? (FORMA_LABELS[p.forma_pagamento] ?? p.forma_pagamento) : '',
+            p.status,
+            Number(p.valor).toFixed(2).replace('.', ','),
+          ])}
+        />
       </div>
 
       {/* KPIs */}

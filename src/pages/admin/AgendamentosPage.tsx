@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useAgendamentos, useUpdateAgendamentoStatus, useDeleteAgendamento } from '@/hooks/useAgendamentos'
 import { useProfissionais } from '@/hooks/useProfissionais'
 import { formatDate, formatTime, formatCurrency } from '@/lib/utils'
+import ExportarBotoes from '@/components/shared/ExportarBotoes'
 import Modal from '@/components/shared/Modal'
 import { Calendar, Search, Trash2, ChevronDown, MessageCircle, CalendarCheck, XCircle, ChevronsUpDown, ChevronUp } from 'lucide-react'
 import type { Agendamento } from '@/types'
@@ -95,9 +96,24 @@ export default function AgendamentosPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-serif font-semibold text-foreground">Agendamentos</h1>
-        <p className="text-muted-foreground text-sm">{filtered.length} de {agendamentos.length} exibidos</p>
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-serif font-semibold text-foreground">Agendamentos</h1>
+          <p className="text-muted-foreground text-sm">{filtered.length} de {agendamentos.length} exibidos</p>
+        </div>
+        <ExportarBotoes
+          titulo="Agendamentos"
+          colunas={['Data', 'Horário', 'Cliente', 'Serviço', 'Profissional', 'Status', 'Valor (R$)']}
+          linhas={filtered.map((a) => [
+            a.data_agendamento.slice(0, 10).split('-').reverse().join('/'),
+            formatTime(a.horario),
+            a.clientes?.nome ?? '',
+            a.servicos?.nome ?? '',
+            a.profissionais?.nome ?? '',
+            STATUS_LABELS[a.status] ?? a.status,
+            Number(a.servicos?.valor ?? 0).toFixed(2).replace('.', ','),
+          ])}
+        />
       </div>
 
       {/* Filtros */}

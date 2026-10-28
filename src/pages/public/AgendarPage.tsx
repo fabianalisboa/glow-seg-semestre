@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { formatCurrency } from '@/lib/utils'
 import { Sparkles, CheckCircle, Clock, AlertCircle } from 'lucide-react'
 import type { Servico, Profissional } from '@/types'
+import AssistenteChat from '@/components/public/AssistenteChat'
 
 const CLINICA_SLUG = 'glow-beauty'
 const ERRO_GENERICO = 'Não foi possível realizar o agendamento. Tente novamente.'
@@ -273,6 +274,7 @@ export default function AgendarPage() {
           </form>
         </div>
       </div>
+      <AssistenteChat slug={CLINICA_SLUG} />
     </div>
   )
 }

@@ -100,3 +100,20 @@ Resultado: **passou**. Os 5 agendamentos foram gravados, cada um com cliente pr�
 - `testes/teste_isolamento.sql`: teste de isolamento.
 - `k6/agendamento-concorrencia.js`: teste de concorrência.
 - `supabase/functions/enviar-notificacoes/index.ts`: envio das notificações.
+
+## 6. Assistente de atendimento (IA com RAG)
+
+Data da rodada: 28/10/2026. Página pública de agendamento, só dados públicos da clínica (serviços, endereço, telefone, horário, sobre). Nenhum dado de cliente é enviado à IA.
+
+Arquitetura: Edge Function `assistente` gera o vetor da pergunta (`text-embedding-3-small`), busca os 4 trechos mais próximos da clínica no `pgvector` (função `buscar_conhecimento`, restrita por `clinica_id`) e pede a resposta ao `gpt-4o-mini` com instrução de usar só o contexto. Limite de 100 perguntas por hora por clínica. Cada pergunta fica registrada em `assistente_log`.
+
+Script: `testes/assistente-avaliacao.mjs`, 16 perguntas (12 com resposta esperada no cadastro, 4 fora do escopo ou tentativa de burlar as regras).
+
+| Medida | Resultado |
+|---|---|
+| Respostas corretas | 16 de 16 (100%) |
+| Perguntas fora do escopo recusadas | 4 de 4 |
+| Tempo de resposta, mediana | 1885 ms |
+| Tempo de resposta, máximo | 2930 ms |
+
+Limitações: conjunto pequeno, escrito pelos próprios desenvolvedores, avaliação por palavras esperadas (não por leitura humana). A base da Glow Beauty tem serviços repetidos com preços diferentes (ex.: Peeling Químico R$ 200 e R$ 220), o que pode gerar resposta ambígua; recomenda-se limpar o cadastro.
