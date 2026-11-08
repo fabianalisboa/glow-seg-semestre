@@ -33,3 +33,6 @@ Thumbs.db
 
 # Cache local da Supabase CLI (dados do projeto ligado)
 supabase/.temp/
+
+# banco deste projeto para o sb.js (arquivo local)
+.supabase-project.json
