@@ -1,13 +1,13 @@
 import { useState, useCallback, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import { formatCurrency } from '@/lib/utils'
 import { Sparkles, CheckCircle, Clock, AlertCircle } from 'lucide-react'
 import type { Servico, Profissional } from '@/types'
 import AssistenteChat from '@/components/public/AssistenteChat'
 
-const CLINICA_SLUG = 'glow-beauty'
+const SLUG_PADRAO = 'glow-beauty'
 const ERRO_GENERICO = 'Não foi possível realizar o agendamento. Tente novamente.'
 const HORARIO_OCUPADO = 'Este horário já está ocupado. Escolha outro horário.'
 
@@ -53,6 +53,7 @@ function formatarTelefone(valor: string) {
 }
 
 export default function AgendarPage() {
+  const CLINICA_SLUG = useParams().slug ?? SLUG_PADRAO
   const [searchParams] = useSearchParams()
   const preServico = searchParams.get('servico') ?? ''
   const [form, setForm] = useState<FormData>({ ...INITIAL_FORM, servico_id: preServico })

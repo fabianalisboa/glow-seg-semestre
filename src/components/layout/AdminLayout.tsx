@@ -7,6 +7,7 @@ import {
 import { supabase } from '@/integrations/supabase/client'
 import { cn } from '@/lib/utils'
 import NotificacaoBell from '@/components/shared/NotificacaoBell'
+import SeletorUnidade from '@/components/layout/SeletorUnidade'
 
 const navItems = [
   { to: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -107,6 +108,7 @@ export default function AdminLayout() {
             <span>Admin</span>
             <ChevronRight className="w-3 h-3" />
           </div>
+          <SeletorUnidade />
           <div className="flex items-center gap-2">
             <NotificacaoBell />
             <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">

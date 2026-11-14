@@ -4,6 +4,7 @@ import {
   useTelegramConfig, useUltimoAviso, useSalvarTelegramChatId, useEnviarTesteTelegram,
   type UltimoAviso,
 } from '@/hooks/useTelegram'
+import { useUnidades, useCriarFilial } from '@/hooks/useUnidades'
 import {
   Building2, Phone, MapPin, Share2, Clock, ImagePlus, X, Save, CheckCircle, Send,
 } from 'lucide-react'
@@ -71,6 +72,73 @@ function TextArea({ label, value, onChange, placeholder }: Omit<FieldProps, 'typ
 }
 
 const CHAT_ID_REGEX = /^-?\d+$/ // pessoa (número positivo) ou grupo (negativo)
+
+function gerarSlug(nome: string): string {
+  return nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+}
+
+// Só a dona vê. Cria filiais; cada uma nasce vazia (dados separados por unidade).
+function UnidadesSection() {
+  const { data: unidades, isLoading } = useUnidades()
+  const criar = useCriarFilial()
+  const [nome, setNome] = useState('')
+  const [slug, setSlug] = useState('')
+  const [slugEditado, setSlugEditado] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null)
+
+  const handleNome = useCallback((v: string) => {
+    setNome(v)
+    if (!slugEditado) setSlug(gerarSlug(v))
+  }, [slugEditado])
+
+  const handleCriar = useCallback(async () => {
+    setMsg(null)
+    try {
+      await criar.mutateAsync({ nome, slug })
+      setMsg({ ok: true, texto: 'Filial criada. Escolha-a no seletor do topo para cadastrar serviços e profissionais.' })
+      setNome(''); setSlug(''); setSlugEditado(false)
+    } catch (err) {
+      setMsg({ ok: false, texto: err instanceof Error ? err.message : String(err) })
+    }
+  }, [criar, nome, slug])
+
+  if (isLoading) return null
+  if (!unidades?.some((u) => u.ativa && u.papel === 'dona')) return null
+
+  return (
+    <Section title="Filiais" icon={<Building2 className="w-4 h-4" />}>
+      <ul className="space-y-1.5">
+        {unidades.map((u) => (
+          <li key={u.clinica_id} className="flex items-center justify-between gap-2 text-sm">
+            <span className="font-medium">{u.clinicas?.nome}{u.ativa ? ' (ativa)' : ''}</span>
+            <span className="text-xs text-muted-foreground">/agendar/{u.clinicas?.slug}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="pt-3 border-t border-border/60 space-y-3">
+        <Field label="Nome da nova filial" value={nome} onChange={handleNome} placeholder="Glow Beauty Centro" />
+        <Field
+          label="Endereço do agendamento online"
+          value={slug}
+          onChange={(v) => { setSlugEditado(true); setSlug(v) }}
+          placeholder="glow-beauty-centro"
+          prefix="/agendar/"
+        />
+        <button
+          type="button"
+          onClick={() => void handleCriar()}
+          disabled={!nome.trim() || !slug || criar.isPending}
+          className="flex items-center gap-1.5 bg-primary text-white px-4 h-9 rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-60"
+        >
+          <Building2 className="w-3.5 h-3.5" /> {criar.isPending ? 'Criando...' : 'Criar filial'}
+        </button>
+        {msg && <p className={`text-xs ${msg.ok ? 'text-green-700' : 'text-destructive'}`}>{msg.texto}</p>}
+      </div>
+    </Section>
+  )
+}
 
 function formatarDataHora(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })
@@ -252,18 +320,21 @@ export default function ConfiguracoesPage() {
     if (!file) return
     setUploading(true)
     try {
-      const url = await uploadLogoUrl(file)
+      if (!config) return
+      const url = await uploadLogoUrl(file, config.id)
       setForm((p) => ({ ...p, logo_url: url }))
     } finally {
       setUploading(false)
     }
-  }, [])
+  }, [config])
 
-  const handleSave = useCallback(async (e: React.FormEvent) => {
+  const handleSave =useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
     setSaveError('')
+    if (!config) return
     try {
     await save.mutateAsync({
+      id: config.id,
       nome_clinica: form.nome_clinica,
       logo_url: form.logo_url || null,
       whatsapp: form.whatsapp || null,
@@ -283,7 +354,7 @@ export default function ConfiguracoesPage() {
       const msg = err instanceof Error ? err.message : String(err)
       setSaveError(`Erro ao salvar: ${msg}`)
     }
-  }, [form, save])
+  }, [form, save, config])
 
   if (isLoading) {
     return (
@@ -447,6 +518,9 @@ export default function ConfiguracoesPage() {
 
         {/* Telegram */}
         <TelegramSection />
+
+        {/* Filiais */}
+        <UnidadesSection />
       </div>
 
       {saveError && (

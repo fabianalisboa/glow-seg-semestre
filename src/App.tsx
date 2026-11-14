@@ -56,6 +56,7 @@ export default function App() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/agendar" element={<AgendarPage />} />
+        <Route path="/agendar/:slug" element={<AgendarPage />} />
       </Route>
 
       <Route path="/login" element={

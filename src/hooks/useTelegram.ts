@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
-import { SINGLETON_ID } from '@/hooks/useConfiguracoes'
 
 export interface TelegramConfig {
   clinica_id: string
@@ -22,7 +21,6 @@ export function useTelegramConfig() {
       const { data, error } = await supabase
         .from('configuracoes')
         .select('clinica_id, telegram_chat_id')
-        .eq('id', SINGLETON_ID)
         .single()
       if (error) throw error
       return data as TelegramConfig
@@ -55,7 +53,7 @@ export function useSalvarTelegramChatId() {
       const { error } = await supabase
         .from('configuracoes')
         .update({ telegram_chat_id: chatId, updated_at: new Date().toISOString() })
-        .eq('id', SINGLETON_ID)
+        .eq('clinica_id', clinicaId)
       if (error) throw error
 
       // A fila guarda o destinatário na hora do agendamento: os avisos pendentes passam para o ID novo.
