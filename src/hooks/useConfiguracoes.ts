@@ -17,7 +17,7 @@ export interface Configuracoes {
   sobre: string | null
 }
 
-const SINGLETON_ID = '00000000-0000-0000-0000-000000000001'
+export const SINGLETON_ID = '00000000-0000-0000-0000-000000000001'
 const FIELDS = 'id, nome_clinica, logo_url, whatsapp, telefone, email, endereco, cidade, instagram, facebook, tiktok, horario_funcionamento, sobre'
 
 export function useConfiguracoes() {

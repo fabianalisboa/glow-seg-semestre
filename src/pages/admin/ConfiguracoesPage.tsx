@@ -1,7 +1,11 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { useConfiguracoes, useSaveConfiguracoes, uploadLogoUrl } from '@/hooks/useConfiguracoes'
 import {
-  Building2, Phone, MapPin, Share2, Clock, ImagePlus, X, Save, CheckCircle,
+  useTelegramConfig, useUltimoAviso, useSalvarTelegramChatId, useEnviarTesteTelegram,
+  type UltimoAviso,
+} from '@/hooks/useTelegram'
+import {
+  Building2, Phone, MapPin, Share2, Clock, ImagePlus, X, Save, CheckCircle, Send,
 } from 'lucide-react'
 
 const FALLBACK_LOGO = '/Logo Glow Beauty.png'
@@ -63,6 +67,138 @@ function TextArea({ label, value, onChange, placeholder }: Omit<FieldProps, 'typ
         className="w-full px-3 py-2 text-sm border border-input bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-ring transition resize-none"
       />
     </div>
+  )
+}
+
+const CHAT_ID_REGEX = /^-?\d+$/ // pessoa (número positivo) ou grupo (negativo)
+
+function formatarDataHora(iso: string): string {
+  return new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })
+}
+
+function descreverUltimoAviso(u: UltimoAviso | null): string {
+  if (!u) return 'Nenhum aviso enviado ainda.'
+  if (u.status === 'enviada') return `Último aviso enviado em ${formatarDataHora(u.enviada_em ?? u.created_at)}.`
+  if (u.status === 'pendente') return 'Aviso na fila: sai em até 1 minuto.'
+  const dica = u.ultimo_erro?.includes('403')
+    ? ' Esse chat não aceita mensagens do bot: a pessoa precisa abrir o bot no Telegram e tocar em Iniciar.'
+    : ''
+  return `O último aviso falhou: ${u.ultimo_erro ?? 'erro desconhecido'}.${dica}`
+}
+
+function TelegramSection() {
+  const { data: cfg, isLoading, error: erroCarregar } = useTelegramConfig()
+  const { data: ultimo, error: erroUltimo } = useUltimoAviso(cfg?.clinica_id)
+  const salvar = useSalvarTelegramChatId()
+  const teste = useEnviarTesteTelegram()
+  const [chatId, setChatId] = useState('')
+  const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null)
+
+  useEffect(() => {
+    if (cfg) setChatId(cfg.telegram_chat_id ?? '')
+  }, [cfg])
+
+  const salvo = cfg?.telegram_chat_id ?? ''
+  const valor = chatId.trim()
+  const invalido = valor !== '' && !CHAT_ID_REGEX.test(valor)
+  const alterado = valor !== salvo
+
+  const handleSalvar = useCallback(async () => {
+    if (!cfg || invalido || !alterado) return
+    setAviso(null)
+    try {
+      await salvar.mutateAsync({ clinicaId: cfg.clinica_id, chatId: valor || null })
+      setAviso({
+        ok: true,
+        texto: valor
+          ? 'ID salvo. Os avisos pendentes também vão para o novo chat.'
+          : 'ID removido. Os avisos ficam desligados.',
+      })
+    } catch (err) {
+      setAviso({ ok: false, texto: `Erro ao salvar: ${err instanceof Error ? err.message : String(err)}` })
+    }
+  }, [cfg, invalido, alterado, valor, salvar])
+
+  const handleTeste = useCallback(async () => {
+    if (!cfg || !salvo) return
+    setAviso(null)
+    try {
+      await teste.mutateAsync({ clinicaId: cfg.clinica_id, chatId: salvo })
+      setAviso({ ok: true, texto: 'Teste na fila. A mensagem chega em até 1 minuto; o resultado aparece abaixo.' })
+    } catch (err) {
+      setAviso({ ok: false, texto: `Erro ao enviar o teste: ${err instanceof Error ? err.message : String(err)}` })
+    }
+  }, [cfg, salvo, teste])
+
+  return (
+    <Section title="Avisos no Telegram" icon={<Send className="w-4 h-4" />}>
+      {isLoading ? (
+        <div className="flex justify-center py-4">
+          <div className="w-6 h-6 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+        </div>
+      ) : erroCarregar || !cfg ? (
+        <p className="text-xs text-red-600">
+          Não foi possível carregar o ID do Telegram: {erroCarregar instanceof Error ? erroCarregar.message : 'configuração não encontrada'}
+        </p>
+      ) : (
+        <>
+          <div>
+            <label className="block text-xs font-medium text-foreground mb-1.5" htmlFor="telegram-chat-id">
+              ID do chat que recebe os avisos de novo agendamento
+            </label>
+            <input
+              id="telegram-chat-id"
+              type="text"
+              inputMode="numeric"
+              value={chatId}
+              onChange={(e) => setChatId(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') { e.preventDefault(); void handleSalvar() }
+              }}
+              placeholder="Ex.: 123456789"
+              className="w-full h-9 px-3 text-sm border border-input bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-ring transition"
+            />
+            {invalido && (
+              <p className="text-xs text-red-600 mt-1">O ID tem só números (o de grupo começa com “-”).</p>
+            )}
+          </div>
+
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            Quem vai receber precisa abrir o bot do Glow Beauty no Telegram e tocar em <b>Iniciar</b>.
+            Para descobrir o ID, essa pessoa conversa com <b>@userinfobot</b> e toca em Iniciar: ele responde com o número.
+          </p>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void handleSalvar()}
+              disabled={!alterado || invalido || salvar.isPending}
+              className="flex items-center gap-1.5 bg-primary text-white px-4 h-9 rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-60"
+            >
+              <Save className="w-3.5 h-3.5" /> {salvar.isPending ? 'Salvando...' : 'Salvar ID'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleTeste()}
+              disabled={!salvo || alterado || teste.isPending}
+              className="flex items-center gap-1.5 border border-border text-foreground px-4 h-9 rounded-lg text-xs font-medium hover:bg-muted transition-colors disabled:opacity-60"
+            >
+              <Send className="w-3.5 h-3.5" /> {teste.isPending ? 'Enviando...' : 'Enviar teste'}
+            </button>
+          </div>
+
+          {aviso && (
+            <p className={`text-xs ${aviso.ok ? 'text-green-700' : 'text-red-600'}`}>{aviso.texto}</p>
+          )}
+
+          <p className="text-xs text-muted-foreground">
+            {erroUltimo
+              ? `Não foi possível ver o último aviso: ${erroUltimo instanceof Error ? erroUltimo.message : String(erroUltimo)}`
+              : ultimo === undefined ? 'Carregando o último aviso...' : descreverUltimoAviso(ultimo)}
+          </p>
+        </>
+      )}
+    </Section>
   )
 }
 
@@ -308,6 +444,9 @@ export default function ConfiguracoesPage() {
             placeholder={`Seg a Sex: 9h às 18h\nSábado: 9h às 14h\nDomingo: Fechado`}
           />
         </Section>
+
+        {/* Telegram */}
+        <TelegramSection />
       </div>
 
       {saveError && (
