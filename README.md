@@ -63,11 +63,11 @@ O projeto foi desenvolvido como trabalho acadêmico do curso de Análise e Desen
 
 ## Tecnologias Utilizadas
 
-* Next.js
-* React
+* React + Vite
 * TypeScript
 * Tailwind CSS
-* PostgreSQL (modelagem planejada)
+* Supabase (PostgreSQL, autenticação, RLS e Edge Functions)
+* PWA (vite-plugin-pwa)
 
 ---
 
@@ -75,7 +75,8 @@ O projeto foi desenvolvido como trabalho acadêmico do curso de Análise e Desen
 
 Tabelas principais:
 
-* usuarios
+* clinicas
+* usuarios_clinica
 * clientes
 * profissionais
 * servicos
@@ -83,6 +84,8 @@ Tabelas principais:
 * pagamentos
 * produtos
 * movimentacoes_estoque
+* configuracoes
+* notificacoes_fila
 
 ---
 

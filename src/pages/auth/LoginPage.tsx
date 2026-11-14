@@ -6,8 +6,8 @@ import { useAuth } from '@/hooks/useAuth'
 export default function LoginPage() {
   const navigate = useNavigate()
   const { signIn, loading, error } = useAuth()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [email, setEmail] = useState(import.meta.env.DEV ? (import.meta.env.VITE_DEV_EMAIL_GLOW ?? '') : '')
+  const [password, setPassword] = useState(import.meta.env.DEV ? (import.meta.env.VITE_DEV_SENHA_GLOW ?? '') : '')
   const [showPassword, setShowPassword] = useState(false)
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {

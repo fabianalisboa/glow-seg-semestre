@@ -264,5 +264,7 @@ qr.save(qr_arq)
 s.shapes.add_picture(str(qr_arq), Inches(9.6), Inches(4.75), Inches(1.9), Inches(1.9))
 texto(s, 11.55, 5.1, 1.0, 1.2, "ACESSE O SISTEMA", 10, AZUL, True)
 
+prs.core_properties.author = "Fabiana"
+prs.core_properties.last_modified_by = "Fabiana"
 prs.save(AQUI / "Glow-Beauty-Pitch-SATHON.pptx")
 print("ok")
