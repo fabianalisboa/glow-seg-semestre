@@ -91,7 +91,7 @@ cp .env.example .env
 ### Rodar em desenvolvimento
 
 ```bash
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:5175
 ```
 
 ### Scripts disponíveis

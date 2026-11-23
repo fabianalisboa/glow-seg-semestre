@@ -211,7 +211,7 @@ VITE_SUPABASE_ANON_KEY=<anon-key>
 ## 9. Scripts
 
 ```bash
-npm run dev      # Servidor de desenvolvimento → http://localhost:5173
+npm run dev      # Servidor de desenvolvimento → http://localhost:5175
 npm run build    # Build de produção (TypeScript + Vite)
 npm run lint     # ESLint
 npm run preview  # Preview do build local
