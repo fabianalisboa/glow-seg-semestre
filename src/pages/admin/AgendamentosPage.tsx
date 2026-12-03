@@ -116,6 +116,13 @@ export default function AgendamentosPage() {
         />
       </div>
 
+      {updateStatus.isError && (
+        <div className="flex items-center justify-between gap-3 text-destructive bg-destructive/10 rounded-lg px-3 py-2.5 text-sm">
+          <span>{updateStatus.error.message}</span>
+          <button type="button" onClick={() => updateStatus.reset()} className="text-xs font-medium underline">Fechar</button>
+        </div>
+      )}
+
       {/* Filtros */}
       <div className="flex flex-col sm:flex-row flex-wrap gap-2">
         <div className="relative flex-1 min-w-[200px]">

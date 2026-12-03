@@ -10,10 +10,11 @@ import AssistenteChat from '@/components/public/AssistenteChat'
 const SLUG_PADRAO = 'glow-beauty'
 const ERRO_GENERICO = 'Não foi possível realizar o agendamento. Tente novamente.'
 const HORARIO_OCUPADO = 'Este horário já está ocupado. Escolha outro horário.'
+const SERVICO_SEM_PROFISSIONAL = 'No momento nenhuma profissional atende este serviço. Fale com a clínica.'
 
 type DadosPublicos = {
   servicos: Pick<Servico, 'id' | 'nome' | 'valor' | 'duracao_minutos'>[]
-  profissionais: Pick<Profissional, 'id' | 'nome'>[]
+  profissionais: Pick<Profissional, 'id' | 'nome' | 'servico_ids'>[]
 }
 
 interface FormData {
@@ -80,10 +81,18 @@ export default function AgendarPage() {
   }, [preServico, servicos])
 
   const servicoSelecionado = servicos.find((s) => s.id === form.servico_id)
+  // Só quem faz o serviço escolhido pode ser escolhida
+  const profissionaisDoServico = profissionais.filter((p) => p.servico_ids?.includes(form.servico_id))
 
   const handleChange = useCallback((field: keyof FormData, value: string) => {
-    setForm((prev) => ({ ...prev, [field]: value }))
-  }, [])
+    setForm((prev) => ({
+      ...prev,
+      [field]: value,
+      // Trocou o serviço: limpa a profissional se ela não faz o novo
+      ...(field === 'servico_id' && !profissionais.some((p) => p.id === prev.profissional_id && p.servico_ids?.includes(value))
+        ? { profissional_id: '' } : {}),
+    }))
+  }, [profissionais])
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
@@ -104,7 +113,11 @@ export default function AgendarPage() {
       })
 
       if (error) {
-        setErrorMsg(error.message.includes('horario_ocupado') ? HORARIO_OCUPADO : ERRO_GENERICO)
+        setErrorMsg(
+          error.message.includes('horario_ocupado') ? HORARIO_OCUPADO
+          : error.message.includes('servico_sem_profissional') ? SERVICO_SEM_PROFISSIONAL
+          : ERRO_GENERICO
+        )
         setStatus('error')
         return
       }
@@ -218,13 +231,20 @@ export default function AgendarPage() {
                 </div>
               )}
 
-              {profissionais.length > 0 && (
+              {servicoSelecionado && !carregandoDados && profissionaisDoServico.length === 0 && (
+                <div className="mt-3 flex items-center gap-2 text-destructive bg-destructive/10 rounded-lg px-3 py-2.5 text-sm">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  {SERVICO_SEM_PROFISSIONAL}
+                </div>
+              )}
+
+              {profissionaisDoServico.length > 0 && (
                 <div className="mt-4">
                   <label className="block text-xs font-medium text-muted-foreground mb-1.5" htmlFor="profissional">Profissional (opcional)</label>
                   <select id="profissional" value={form.profissional_id} onChange={(e) => handleChange('profissional_id', e.target.value)}
                     className="w-full h-10 px-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring transition">
                     <option value="">Sem preferência</option>
-                    {profissionais.map((p) => (
+                    {profissionaisDoServico.map((p) => (
                       <option key={p.id} value={p.id}>{p.nome}</option>
                     ))}
                   </select>
@@ -263,7 +283,7 @@ export default function AgendarPage() {
 
             <button
               type="submit"
-              disabled={status === 'loading'}
+              disabled={status === 'loading' || (!!servicoSelecionado && profissionaisDoServico.length === 0)}
               className="w-full h-11 bg-primary text-white rounded-full text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed shadow-md shadow-primary/25"
             >
               {status === 'loading' ? 'Enviando...' : 'Confirmar Agendamento'}

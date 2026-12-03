@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Bell, CheckCheck, Trash2, MessageCircle, CalendarCheck, XCircle, X } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { useNotificacoes } from '@/hooks/useNotificacoes'
+import { mensagemErroStatus } from '@/hooks/useAgendamentos'
 import type { Agendamento } from '@/types'
 
 function whatsappUrl(telefone: string | null, mensagem: string): string {
@@ -17,6 +18,7 @@ export default function NotificacaoBell() {
   const { notificacoes, naoLidas, marcarLida, marcarTodasLidas, remover, limparTodas } = useNotificacoes()
   const [open, setOpen] = useState(false)
   const [actionLoading, setActionLoading] = useState<Record<string, boolean>>({})
+  const [erroAcao, setErroAcao] = useState('')
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -42,8 +44,10 @@ export default function NotificacaoBell() {
     status: Agendamento['status']
   ) => {
     setActionLoading((p) => ({ ...p, [agendamentoId]: true }))
-    await supabase.from('agendamentos').update({ status }).eq('id', agendamentoId)
-    marcarLida(agendamentoId)
+    setErroAcao('')
+    const { error } = await supabase.from('agendamentos').update({ status }).eq('id', agendamentoId)
+    if (error) setErroAcao(mensagemErroStatus(error.message))
+    else marcarLida(agendamentoId)
     setActionLoading((p) => ({ ...p, [agendamentoId]: false }))
   }, [marcarLida])
 
@@ -64,6 +68,9 @@ export default function NotificacaoBell() {
 
       {open && (
         <div className="absolute right-0 top-11 w-96 max-h-[540px] bg-white rounded-2xl shadow-2xl border border-border z-50 flex flex-col overflow-hidden">
+          {erroAcao && (
+            <div className="text-destructive bg-destructive/10 px-4 py-2 text-xs flex-shrink-0">{erroAcao}</div>
+          )}
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-border flex-shrink-0">
             <div className="flex items-center gap-2">

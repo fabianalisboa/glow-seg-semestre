@@ -25,14 +25,20 @@ export function useAgendamentos() {
   })
 }
 
+export function mensagemErroStatus(msg: string) {
+  return msg.includes('horario_ocupado')
+    ? 'Não dá para reativar: o horário já está lotado com as profissionais que fazem esse serviço. Remarque para outro horário.'
+    : 'Não foi possível alterar o status. Tente novamente.'
+}
+
 export function useUpdateAgendamentoStatus() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id, status }: { id: string; status: Agendamento['status'] }) => {
       const { error } = await supabase.from('agendamentos').update({ status }).eq('id', id)
-      if (error) throw error
+      if (error) throw new Error(mensagemErroStatus(error.message))
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['agendamentos'] }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['agendamentos'] }),
   })
 }
 

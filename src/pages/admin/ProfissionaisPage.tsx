@@ -1,18 +1,20 @@
 import { useState, useCallback, useMemo } from 'react'
 import { useProfissionais, useUpsertProfissional, useDeleteProfissional } from '@/hooks/useProfissionais'
+import { useServicos } from '@/hooks/useServicos'
 import { formatPhone } from '@/lib/utils'
 import Modal from '@/components/shared/Modal'
 import StatusBadge from '@/components/shared/StatusBadge'
 import { Plus, Search, Edit, Trash2, UserCog, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
 import type { Profissional } from '@/types'
 
-type FormData = Pick<Profissional, 'nome' | 'especialidade' | 'telefone' | 'email' | 'status'>
-const EMPTY: FormData = { nome: '', especialidade: '', telefone: '', email: '', status: 'ativo' }
+type FormData = Pick<Profissional, 'nome' | 'especialidade' | 'servico_ids' | 'telefone' | 'email' | 'status'>
+const EMPTY: FormData = { nome: '', especialidade: '', servico_ids: [], telefone: '', email: '', status: 'ativo' }
 
 export default function ProfissionaisPage() {
   const { data: profissionais = [], isLoading } = useProfissionais()
   const upsert = useUpsertProfissional()
   const del = useDeleteProfissional()
+  const { data: servicos = [] } = useServicos()
 
   const [search, setSearch] = useState('')
   const [filterStatus, setFilterStatus] = useState<'todos' | 'ativo' | 'inativo'>('todos')
@@ -51,7 +53,7 @@ export default function ProfissionaisPage() {
   const openCreate = useCallback(() => { setEditing(null); setForm(EMPTY); setModalOpen(true) }, [])
   const openEdit = useCallback((p: Profissional) => {
     setEditing(p)
-    setForm({ nome: p.nome, especialidade: p.especialidade ?? '', telefone: p.telefone ?? '', email: p.email ?? '', status: p.status })
+    setForm({ nome: p.nome, especialidade: p.especialidade ?? '', servico_ids: p.servico_ids ?? [], telefone: p.telefone ?? '', email: p.email ?? '', status: p.status })
     setModalOpen(true)
   }, [])
 
@@ -166,6 +168,26 @@ export default function ProfissionaisPage() {
             <input type="text" value={form.especialidade ?? ''} onChange={(e) => field('especialidade', e.target.value)} placeholder="Ex: Esteticista, Maquiadora"
               className="w-full h-10 px-3 rounded-lg border border-input text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
           </div>
+          <fieldset>
+            <legend className="block text-xs font-medium text-muted-foreground mb-1.5">Serviços que realiza</legend>
+            {servicos.length === 0 ? (
+              <p className="text-xs text-muted-foreground">Nenhum serviço cadastrado.</p>
+            ) : (
+              <div className="max-h-44 overflow-y-auto rounded-lg border border-input p-2 grid grid-cols-1 sm:grid-cols-2 gap-1">
+                {servicos.map((s) => (
+                  <label key={s.id} className="flex items-center gap-2 text-sm px-1 py-0.5 cursor-pointer">
+                    <input type="checkbox" checked={form.servico_ids.includes(s.id)}
+                      onChange={(e) => setForm((p) => ({
+                        ...p,
+                        servico_ids: e.target.checked ? [...p.servico_ids, s.id] : p.servico_ids.filter((id) => id !== s.id),
+                      }))} />
+                    {s.nome}
+                  </label>
+                ))}
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground mt-1">Na página de agendamento, a profissional só aparece nos serviços marcados.</p>
+          </fieldset>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-muted-foreground mb-1.5">Telefone</label>

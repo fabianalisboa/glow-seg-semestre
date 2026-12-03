@@ -12,6 +12,7 @@ export interface Profissional {
   id: string
   nome: string
   especialidade: string | null
+  servico_ids: string[]
   telefone: string | null
   email: string | null
   status: 'ativo' | 'inativo'

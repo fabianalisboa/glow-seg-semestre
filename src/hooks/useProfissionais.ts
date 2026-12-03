@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import type { Profissional } from '@/types'
 
-const FIELDS = 'id, nome, especialidade, telefone, email, status, created_at'
+const FIELDS = 'id, nome, especialidade, servico_ids, telefone, email, status, created_at'
 
 export function useProfissionais() {
   return useQuery<Profissional[]>({
@@ -19,7 +19,7 @@ export function useUpsertProfissional() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (p: Partial<Profissional> & { nome: string }) => {
-      const payload = { nome: p.nome, especialidade: p.especialidade ?? null, telefone: p.telefone ?? null, email: p.email ?? null, status: p.status ?? 'ativo' }
+      const payload = { nome: p.nome, especialidade: p.especialidade ?? null, servico_ids: p.servico_ids ?? [], telefone: p.telefone ?? null, email: p.email ?? null, status: p.status ?? 'ativo' }
       if (p.id) {
         const { error } = await supabase.from('profissionais').update(payload).eq('id', p.id)
         if (error) throw error
