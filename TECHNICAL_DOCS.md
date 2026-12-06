@@ -1,7 +1,7 @@
 # Documentação Técnica — Glow Beauty
 
 > Versão: 1.0 · Stack: React 18 + Vite 6 + Supabase + Vercel  
-> Produção: [glow-beauty-rs.vercel.app](https://glow-beauty-rs.vercel.app)
+> Produção: [newglowbeauty-rs.vercel.app](https://newglowbeauty-rs.vercel.app)
 
 ---
 

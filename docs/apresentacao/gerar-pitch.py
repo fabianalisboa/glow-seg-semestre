@@ -8,7 +8,7 @@ from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 
 AQUI = Path(__file__).parent
-URL_SISTEMA = "https://glow-beauty-rs.vercel.app"
+URL_SISTEMA = "https://newglowbeauty-rs.vercel.app"
 
 BG, CARD, LINHA = "0B1220", "111A2E", "26334F"
 AZUL, ROSA, BRANCO, CINZA = "38BDF8", "FB7185", "FFFFFF", "94A3B8"

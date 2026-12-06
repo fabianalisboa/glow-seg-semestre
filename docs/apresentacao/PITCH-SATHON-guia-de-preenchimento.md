@@ -50,6 +50,6 @@ Falta fazer no Canva ou no PowerPoint:
 - Colocar os logos da SATHON e da UniSenac (marcados como [logo ...]).
 - Inserir o vídeo no slide 4 (até 3 min, sem voz, público).
 - Confirmar o nome completo da autora (está "Fabiana Pinheiro Lisboa", deduzido do e-mail).
-- Confirmar a versão (v1.0.0 - Em homologação) e que o endereço do QR (https://glow-beauty-rs.vercel.app) ainda é o do sistema publicado.
+- Confirmar a versão (v1.0.0 - Em homologação) e que o endereço do QR (https://newglowbeauty-rs.vercel.app) ainda é o do sistema publicado.
 - Slide 2: se a clínica parceira der um relato ou número real, acrescentar. Não inventar.
 - Slide 5: atualizar com o resultado do SUS quando for aplicado (hoje diz "tarefas guiadas e questionário", sem resultado).

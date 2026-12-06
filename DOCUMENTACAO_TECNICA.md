@@ -3,7 +3,7 @@
 **Versão:** 1.0.0  
 **Data:** Junho/2026  
 **Organização:** Fabiana P. Lisboa 
-**Ambiente de produção:** https://glow-beauty-rs.vercel.app
+**Ambiente de produção:** https://newglowbeauty-rs.vercel.app
 
 ---
 
@@ -200,7 +200,7 @@ VITE_SUPABASE_ANON_KEY=<anon-key>
 ## 8. Deploy
 
 - **Plataforma:** Vercel
-- **URL produção:** https://glow-beauty-rs.vercel.app
+- **URL produção:** https://newglowbeauty-rs.vercel.app
 - **GitHub:** https://github.com/fabianalisboa/Glow-Beauty.git
 - **Build command:** `npm run build` (tsc + vite build)
 - **Output dir:** `dist`

@@ -503,7 +503,7 @@
       "strokeWidth": 1,
       "roughness": 0,
       "opacity": 100,
-      "text": "Deploy: Vercel CDN · glow-beauty-rs.vercel.app · PWA + Workbox Service Worker (NetworkFirst, Cache 5min)",
+      "text": "Deploy: Vercel CDN · newglowbeauty-rs.vercel.app · PWA + Workbox Service Worker (NetworkFirst, Cache 5min)",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "center",

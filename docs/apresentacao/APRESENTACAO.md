@@ -29,7 +29,7 @@ Clínicas de beleza gerenciam **tudo no papel ou no WhatsApp**:
 - Agendamento online para os clientes
 - Tudo integrado em tempo real
 
-🌐 **https://glow-beauty-rs.vercel.app**
+🌐 **https://newglowbeauty-rs.vercel.app**
 
 ---
 
@@ -192,7 +192,7 @@ Lista dos próximos agendamentos do dia
 ✅ Agendamento online sem atrito  
 ✅ Painel com visão total do negócio  
 
-**URL:** https://glow-beauty-rs.vercel.app  
+**URL:** https://newglowbeauty-rs.vercel.app  
 **GitHub:** https://github.com/fabianalisboa/Glow-Beauty.git
 
 ---
