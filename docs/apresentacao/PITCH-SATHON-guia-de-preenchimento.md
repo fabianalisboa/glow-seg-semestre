@@ -38,7 +38,7 @@ Formato final (slides ou PDF): a decidir pela Fabiana, depois que as respostas d
 - Repositório: NÃO público. Slide 6 sem QR do repositório; usar o link do sistema publicado (Vercel) ou deixar o QR para depois.
 - Versão do slide 4: é o rótulo do sistema (ex.: "v1.0.0 - Em Homologação"). Pendente definir.
 - Problema (slide 2): ela disse que "inventa na hora". NÃO inventar número. Usar só o que for real (relato da clínica parceira) ou texto sem número.
-- Melhorias do semestre passado (APRESENTACAO.md, slide 12): relatórios exportáveis (feito), lembrete ao cliente (hoje há aviso à clínica via Telegram), multi-unidade (feito), app nativo, pagamento online. Confirmar quais ainda entram.
+- Melhorias do semestre passado (docs/apresentacao/APRESENTACAO.md, slide 12): relatórios exportáveis (feito), lembrete ao cliente (hoje há aviso à clínica via Telegram), multi-unidade (feito), app nativo, pagamento online. Confirmar quais ainda entram.
 
 ## Slides prontos (28/10/2026)
 
